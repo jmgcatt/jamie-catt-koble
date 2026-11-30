@@ -76,6 +76,7 @@
       document.body.style.setProperty('--grain', 'url(' + c.toDataURL() + ')');
     } catch (e) {}
 
+    try { nature(); } catch (e) {}
     tick(); setInterval(tick, 1000);
     weather(); setInterval(weather, 30 * 60 * 1000);
     wire();
@@ -196,6 +197,61 @@
     }).join('');
   }
 
+  // ---------- the nature behind the cards: the same mountains, pines, shrubs, meadow and gravel as outside the house ----------
+  function nature() {
+    var NS = 'http://www.w3.org/2000/svg', INK = '#4a3a2e', PAPER = '#fffaf0', root = $('#nature');
+    if (!root || root.firstChild) return;
+    function E(tag, attrs, parent) { var n = document.createElementNS(NS, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; }
+    function rng(seed) { var a = seed >>> 0; return function () { a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+    function r1(v) { return Math.round(v * 10) / 10; }
+    function ell(cx, cy, rx, ry) { if (ry == null) ry = rx; return 'M' + (cx - rx) + ',' + cy + 'a' + rx + ',' + ry + ' 0 1 0 ' + 2 * rx + ',0a' + rx + ',' + ry + ' 0 1 0 ' + -2 * rx + ',0Z'; }
+    function fluff(cx, cy, rx, ry, n, amp, seed) {
+      var r = rng(seed || 1), P = function (a, k) { return r1(cx + rx * k * Math.cos(a)) + ',' + r1(cy + ry * k * Math.sin(a)); };
+      var step = Math.PI * 2 / n, start = r() * step, A = [], i;
+      for (i = 0; i < n; i++) A.push(start + i * step + (r() - .5) * step * .35);
+      A.push(A[0] + Math.PI * 2);
+      var d = 'M' + P(A[0], 1);
+      for (i = 0; i < n; i++) { var am = (A[i] + A[i + 1]) / 2, k = 1 + amp * (.75 + r() * .6) / Math.min(rx, ry); d += 'Q' + P(am, k) + ' ' + P(A[i + 1], 1); }
+      return d + 'Z';
+    }
+    function pine(x, b, h, w) { return 'M' + (x - w / 2) + ',' + b + 'Q' + (x - w * .15) + ',' + (b - h * .5) + ' ' + x + ',' + (b - h) + 'Q' + (x + w * .15) + ',' + (b - h * .5) + ' ' + (x + w / 2) + ',' + b + 'Q' + x + ',' + (b + 3) + ' ' + (x - w / 2) + ',' + b + 'Z'; }
+    function pineLines(x, b, h, w) { return 'M' + (x - w * .28) + ',' + (b - h * .3) + 'L' + x + ',' + (b - h * .48) + 'L' + (x + w * .28) + ',' + (b - h * .3) + 'M' + (x - w * .18) + ',' + (b - h * .6) + 'L' + x + ',' + (b - h * .72) + 'L' + (x + w * .18) + ',' + (b - h * .6) + 'M' + x + ',' + b + 'V' + (b + 8); }
+    // one drawn object: a paper occluder, colored-pencil fills, then pencil lines
+    function piece(o) {
+      var g = E('g', {}, root);
+      if (o.occ) E('path', { d: o.occ, fill: PAPER }, g);
+      if (o.fill) { var f = E('g', { filter: 'url(#crayon)' }, g); o.fill.forEach(function (x) { E('path', { d: x[0], fill: x[1], 'fill-opacity': x[2] == null ? .85 : x[2] }, f); }); }
+      if (o.line) { var l = E('g', { filter: 'url(#pencil)', fill: 'none', stroke: o.color || INK, 'stroke-width': o.lw || 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g); o.line.forEach(function (d) { E('path', typeof d === 'string' ? { d: d } : d, l); }); }
+      return g;
+    }
+    var B = 780; // where the mountains meet the meadow
+    // one long range, so no ridge line shows through another
+    var m = 'M-200,' + B + ' L-60,640 L60,680 L200,540 L300,500 L420,580 L540,620 L640,690 L730,706 L830,650 L940,680 L1080,600 L1200,560 L1330,630 L1440,590 L1560,650 L1700,' + B;
+    piece({ fill: [[m + 'V' + B + 'H-200Z', '#bfc8d9', .52]], line: [m, 'M280,514l-30,40M330,524l26,34M1180,572l-24,30M1226,572l30,36'], color: '#6d7a98', lw: 2 });
+    piece({ fill: [['M-200,' + B + ' H1800 V900 H-200Z', '#c9d9b4', .35]] });
+    [[70, B, 110, 46], [130, B + 4, 140, 54], [20, B + 6, 80, 34], [1470, B, 120, 48], [1540, B + 4, 96, 40], [1410, B + 6, 74, 32], [620, B + 2, 64, 28], [980, B + 2, 56, 26]].forEach(function (t) {
+      var p = pine(t[0], t[1], t[2], t[3]);
+      piece({ occ: p, fill: [[p, '#7fa875', .85]], line: [p, pineLines(t[0], t[1], t[2], t[3])], color: '#4f7a4c', lw: 1.8 });
+    });
+    [[230, B - 4, 16, 22, 140], [1350, B - 2, 14, 20, 141], [1380, B - 4, 11, 16, 142]].forEach(function (b) {
+      var f = fluff(b[0], b[1], b[2], b[3], 8, 3, b[4]);
+      piece({ occ: f, fill: [[f, '#f2c45a', .9]], line: [f, 'M' + b[0] + ',' + (b[1] + b[3]) + 'V' + (b[1] + b[3] + 12)], color: '#a67a2a', lw: 1.6 });
+    });
+    [[300, 870, 46, 28, 150], [1290, 874, 36, 22, 151]].forEach(function (b) {
+      var f = fluff(b[0], b[1], b[2], b[3], 12, 5, b[4]);
+      piece({ occ: f, fill: [[f, '#f2c45a', .9]], line: [f, 'M' + (b[0] - 10) + ',' + (b[1] + 4) + 'l6,-8M' + (b[0] + 12) + ',' + b[1] + 'l-4,-10'], color: '#a67a2a', lw: 1.8 });
+    });
+    var bush = fluff(1180, 880, 48, 26, 12, 6, 161);
+    piece({ occ: bush, fill: [[bush, '#6f9f6a', .92], [ell(1160, 872, 3) + ell(1192, 868, 3) + ell(1206, 882, 3), '#c0503a', .95]], line: [bush], color: '#3f6a45', lw: 1.8 });
+    [[400, 892, '#e09a8a'], [430, 898, '#f2c45a'], [1100, 896, '#e09a8a'], [1126, 892, '#a98cc4']].forEach(function (f) {
+      var x = f[0], y = f[1];
+      piece({ fill: [[ell(x - 4, y, 3) + ell(x + 4, y, 3) + ell(x, y - 4, 3) + ell(x, y + 4, 3), f[2], 1], [ell(x, y, 2), '#f2c45a', 1]], line: ['M' + x + ',' + (y + 6) + 'v8'], color: '#4f7a4c', lw: 1.4 });
+    });
+    var gr = rng(12), dots = '';
+    for (var i = 0; i < 160; i++) dots += ell(r1(-100 + gr() * 1800), r1(912 + gr() * 90), r1(1.6 + gr() * 1.6), r1(1.2 + gr()));
+    piece({ fill: [['M-200,906 H1800 V1100 H-200Z', '#dccbab', .55]], line: ['M-200,906H1800', { d: dots, 'stroke-width': 1.1 }], color: '#9a8668', lw: 2 });
+  }
+
   // ---------- weather: Placerville, CA from Open-Meteo ----------
   var WX_URL = 'https://api.open-meteo.com/v1/forecast?latitude=38.7296&longitude=-120.7985' +
     '&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
@@ -239,13 +295,18 @@
       if (hi != null) row.push('high ' + Math.round(hi) + '\u00b0');
       if (lo != null) row.push('low ' + Math.round(lo) + '\u00b0');
       if (rain != null) row.push(rain + '% rain');
-      $('#wx').innerHTML = '<div class="wx-main"><div class="wx-art">' + art(w[1], cur.is_day !== 0) + '</div><div>' +
-        (cur.temperature_2m != null ? '<div class="wx-temp">' + Math.round(cur.temperature_2m) + '\u00b0</div>' : '') +
-        (w[0] ? '<p class="wx-desc">' + esc(w[0]) + '</p>' : '') + '</div></div>' +
-        '<p class="wx-row"><span>placerville, ca</span>' + row.map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</p>';
-    }).catch(function () {
-      if (!$('#wx').innerHTML) $('#wx').innerHTML = '<p class="empty">no data yet</p>';
-    });
+      var full = [];
+      if (cur.temperature_2m != null) full.push(Math.round(cur.temperature_2m) + '\u00b0');
+      if (w[0]) full.push(w[0]);
+      full = full.concat(row);
+      var el = $('#wx');
+      el.innerHTML = '<span class="wx-art">' + art(w[1], cur.is_day !== 0) + '</span>' +
+        (cur.temperature_2m != null ? '<span class="wx-temp">' + Math.round(cur.temperature_2m) + '\u00b0</span>' : '') +
+        (w[0] ? '<span class="wx-desc">' + esc(w[0]) + '</span>' : '');
+      el.title = 'placerville, ca: ' + full.join(', ');
+      el.setAttribute('aria-label', 'weather in placerville: ' + full.join(', '));
+      el.hidden = false;
+    }).catch(function () {});
   }
 
   // ---------- writing on the lines (teo's day) ----------

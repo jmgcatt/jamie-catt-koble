@@ -22,6 +22,13 @@
     <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.4 0 0 0 1.95" result="ga"/>
     <feComposite in="d" in2="ga" operator="in"/>
   </filter>
+  <filter id="crayon" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="11" result="w"/>
+    <feDisplacementMap in="SourceGraphic" in2="w" scale="6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.75 1.3" numOctaves="2" seed="4" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3 0 0 0 2.15" result="ga"/>
+    <feComposite in="d" in2="ga" operator="in"/>
+  </filter>
   <filter id="ink" x="-5%" y="-25%" width="110%" height="150%" color-interpolation-filters="sRGB">
     <feMorphology operator="dilate" radius=".1" result="t"/>
     <feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="2" result="w"/>
@@ -31,6 +38,7 @@
     <feComposite in="d" in2="ga" operator="in"/>
   </filter>
 </defs></svg>
+<svg class="nature" id="nature" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"></svg>
 
 <header class="top">
   <div class="hello">
@@ -38,6 +46,7 @@
     <p class="meta" id="today"></p>
   </div>
   <div class="top-right">
+    <span class="wx" id="wx" hidden></span>
     <span class="clock" id="clock"></span>
     <button class="icon-btn" id="refreshBtn" type="button" aria-label="Refresh">
       <svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.6 10.4 A8.4 8.4 0 1 0 22.2 16.4"/><path d="M22.4 5.4 L21.8 10.8 L16.4 10.2"/></g></svg>
@@ -53,21 +62,15 @@
 </header>
 
 <main class="board">
-  <div class="col col-a">
-    <section class="card wx" aria-labelledby="wxH">
-      <h2 id="wxH">weather</h2>
-      <div id="wx"></div>
-    </section>
-    <section class="card lined teo" aria-labelledby="teoH">
-      <h2 id="teoH">teo's day</h2>
-      <ul class="rows">
-        <li>Breakfast 8:00</li>
-        <li>Handling practice, 5 min</li>
-        <li>Enrichment: snuffle mat</li>
-        <li>Dinner 6:00</li>
-      </ul>
-    </section>
-  </div>
+  <section class="card lined teo" aria-labelledby="teoH">
+    <h2 id="teoH">teo's day</h2>
+    <ul class="rows">
+      <li>Breakfast 8:00</li>
+      <li>Handling practice, 5 min</li>
+      <li>Enrichment: snuffle mat</li>
+      <li>Dinner 6:00</li>
+    </ul>
+  </section>
   <section class="card" aria-labelledby="calH">
     <h2 id="calH">schedule</h2>
     <ul class="items" id="events"></ul>

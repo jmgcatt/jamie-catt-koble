@@ -131,9 +131,11 @@ async function api(email, path) {
   if (!res.ok) {
     let msg = '';
     try { msg = ((await res.json()).error || {}).message || ''; } catch (e) {}
-    const err = new Error((path.startsWith('/gmail') ? 'gmail' : 'calendar') + ' error ' + res.status + (msg ? ': ' + msg : ''));
-    if (res.status === 403 && /insufficient|scope/i.test(msg)) throw new SigninError(err.message);
-    throw err;
+    const what = path.startsWith('/gmail') ? 'Gmail' : 'Google Calendar';
+    if (res.status === 403 && /insufficient|scope/i.test(msg)) throw new SigninError(what + ' access was not allowed, reconnect and tick every box');
+    if (res.status === 403 && /has not been used|is disabled|accessNotConfigured|SERVICE_DISABLED/i.test(msg))
+      throw new Error('the ' + what + ' API is turned off in your Google Cloud project. Turn it on (APIs & Services > Library > ' + what + ' API > Enable), wait a minute, then press refresh');
+    throw new Error(what + ' error ' + res.status + (msg ? ': ' + msg : ''));
   }
   return res.json();
 }
@@ -151,9 +153,13 @@ async function pullEvents(email) {
   const cals = (list.items || []).filter(c => c.selected);
   const [min, max] = todayRange();
   const seen = new Set(), out = [];
+  let failed = null, worked = 0;
   for (const c of cals) {
     const q = new URLSearchParams({ timeMin: min, timeMax: max, singleEvents: 'true', orderBy: 'startTime', maxResults: '100' });
-    const data = await api(email, '/calendar/v3/calendars/' + encodeURIComponent(c.id) + '/events?' + q);
+    let data;
+    // one calendar that can't be read (a shared or subscribed one) doesn't stop the others
+    try { data = await api(email, '/calendar/v3/calendars/' + encodeURIComponent(c.id) + '/events?' + q); worked++; }
+    catch (e) { if (e instanceof SigninError) throw e; failed = failed || e; continue; }
     for (const e of data.items || []) {
       if (e.status === 'cancelled') continue;
       const me = (e.attendees || []).find(a => a.self);
@@ -172,6 +178,7 @@ async function pullEvents(email) {
       });
     }
   }
+  if (failed && !worked) throw failed;
   out.sort((x, y) => (y.allDay - x.allDay) || (new Date(x.start) - new Date(y.start)));
   return out;
 }
@@ -194,16 +201,21 @@ async function pullEmails(email) {
   return out;
 }
 
+// calendar and mail are pulled separately: if one fails, the other still shows
 async function pull(email) {
-  try {
-    const events = await pullEvents(email);
-    const emails = await pullEmails(email);
-    await saveAccount(email, { events, emails, pulledAt: Date.now(), connected: true, needsSignin: false, error: '' });
-  } catch (e) {
-    const signin = e instanceof SigninError;
-    if (signin) await setToken(email, null);
-    await saveAccount(email, { needsSignin: signin, error: e.message || String(e) });
+  const patch = {}, errors = [];
+  let signin = false;
+  for (const [key, fn] of [['events', pullEvents], ['emails', pullEmails]]) {
+    try { patch[key] = await fn(email); }
+    catch (e) {
+      if (e instanceof SigninError) signin = true;
+      const m = e.message || String(e);
+      errors.push(/failed to fetch|network/i.test(m) ? 'could not reach Google (offline?)' : m);
+    }
   }
+  if (signin) await setToken(email, null);
+  if (patch.events || patch.emails) Object.assign(patch, { pulledAt: Date.now(), connected: true });
+  await saveAccount(email, Object.assign(patch, { needsSignin: signin, error: [...new Set(errors)].join(' / ') }));
 }
 
 let running = null;
