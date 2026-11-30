@@ -82,7 +82,8 @@
     wire();
     show(reply);
     document.documentElement.classList.remove('locked');
-    var q = $('.ask-field input'); if (q) q.focus();
+    askBar();
+    var q = $('#askQ'); if (q) q.focus();
     snapRules();
     if (document.fonts) document.fonts.ready.then(snapRules);
 
@@ -250,6 +251,55 @@
     var gr = rng(12), dots = '';
     for (var i = 0; i < 160; i++) dots += ell(r1(-100 + gr() * 1800), r1(912 + gr() * 90), r1(1.6 + gr() * 1.6), r1(1.2 + gr()));
     piece({ fill: [['M-200,906 H1800 V1100 H-200Z', '#dccbab', .55]], line: ['M-200,906H1800', { d: dots, 'stroke-width': 1.1 }], color: '#9a8668', lw: 2 });
+  }
+
+  // ---------- ask anything: search or computer, talk to type, send ----------
+  function askBar() {
+    var form = $('#ask'), q = $('#askQ'), send = $('#sendBtn'), mic = $('#micBtn');
+    var segs = [].slice.call(document.querySelectorAll('.seg button')), mode = 'search';
+    try { if (localStorage.getItem('askMode') === 'computer') mode = 'computer'; } catch (e) {}
+    function setMode(m) {
+      mode = m;
+      segs.forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-mode') === m)); });
+      try { localStorage.setItem('askMode', m); } catch (e) {}
+    }
+    setMode(mode);
+    segs.forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); q.focus(); }); });
+    function empty() { send.classList.toggle('empty', !q.value.trim()); }
+    q.addEventListener('input', empty); empty();
+    form.addEventListener('submit', function (e) {
+      var text = q.value.trim();
+      if (!text) { e.preventDefault(); q.focus(); return; }
+      if (mode === 'computer') {
+        // Perplexity has no documented link that fills in a Computer task, so the question is also
+        // put on the clipboard: if it isn't filled in already, paste it there.
+        e.preventDefault();
+        var go = function () { location.href = 'https://www.perplexity.ai/computer?q=' + encodeURIComponent(text); };
+        try { navigator.clipboard.writeText(text).then(go, go); } catch (err) { go(); }
+      }
+    });
+
+    // talk to type, where the browser can do it
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return;
+    var rec = null, base = '';
+    mic.hidden = false;
+    function stop() { mic.setAttribute('aria-pressed', 'false'); mic.setAttribute('aria-label', 'Talk to type'); rec = null; }
+    mic.addEventListener('click', function () {
+      if (rec) { rec.stop(); return; }
+      try { rec = new SR(); } catch (e) { mic.hidden = true; return; }
+      rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = false;
+      base = q.value ? q.value.replace(/\s*$/, ' ') : '';
+      rec.onresult = function (ev) {
+        var t = '';
+        for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
+        q.value = base + t; empty();
+      };
+      rec.onerror = function (ev) { if (/not-allowed|service-not-allowed|network|audio-capture/.test(ev.error)) mic.hidden = true; };
+      rec.onend = function () { stop(); q.focus(); };
+      mic.setAttribute('aria-pressed', 'true'); mic.setAttribute('aria-label', 'Stop listening');
+      try { rec.start(); } catch (e) { stop(); }
+    });
   }
 
   // ---------- weather: Placerville, CA from Open-Meteo ----------
