@@ -118,25 +118,29 @@ body.side-open .top-left{position:relative;z-index:31}
 
 
 /* ask anything: floats at the bottom centre. Search / computer, talk to type, and the send arrow */
-.ask{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom,0px));z-index:10;width:min(680px,calc(100vw - 32px));transform:translateX(-50%);margin:0}
-.ask-field{position:relative;display:block;padding:4px 10px;transition:padding .25s ease;background:#fffaf0;border-radius:var(--wobble)}
+.ask{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom,0px));z-index:10;width:min(380px,calc(100vw - 32px));transform:translateX(-50%);margin:0;transition:width .3s cubic-bezier(.2,.8,.2,1)}
+.ask.open{width:min(680px,calc(100vw - 32px))}
+.ask-field{position:relative;display:block;padding:2px 14px;border-radius:999px;transition:padding .25s ease,border-radius .3s ease;background:#fffaf0}
 .ask-field::before{content:"";position:absolute;inset:-2px;border:2.2px solid var(--ink);border-radius:inherit;pointer-events:none;filter:url(#ink)}
-.ask-field:focus-within::before{border-color:var(--link)}
+.ask.open .ask-field:focus-within::before{border-color:var(--link)}
 .ask-field label{display:block}
 .ask-field input{width:100%;box-sizing:border-box;padding:8px 8px 6px;background:none;border:0;outline:0;color:var(--ink)}
 .ask-field input::placeholder{color:var(--ink-soft)}
 /* collapsed to one line until clicked (or typed in); then the controls slide open underneath */
 .ask-more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease}
 .ask-more>.ask-bar{min-height:0;overflow:hidden;visibility:hidden;transition:visibility 0s .25s}
-.ask.open .ask-field{padding:6px 10px 10px}
+.ask.open .ask-field{padding:6px 10px 10px;border-radius:var(--wobble)}
 .ask.open .ask-more{grid-template-rows:1fr}
 .ask.open .ask-more>.ask-bar{visibility:visible;transition:none}
 .ask-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:2px}
 .ask-right{display:flex;align-items:center;gap:10px}
 .seg{position:relative;display:inline-flex;gap:2px;padding:3px;background:var(--paper-2);border-radius:999px}
 .seg::before{content:"";position:absolute;inset:-1px;border:1.6px solid var(--ink-soft);border-radius:inherit;pointer-events:none;filter:url(#ink);opacity:.6}
-.seg button{position:relative;display:inline-flex;align-items:center;gap:6px;padding:4px 14px 4px 10px;background:none;border:0;border-radius:999px;color:var(--ink-soft);cursor:pointer}
+.seg button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:5px 12px;line-height:1;background:none;border:0;border-radius:999px;color:var(--ink-soft);cursor:pointer}
 .seg button svg,.mic svg{width:20px;height:20px;flex:none;filter:url(#ink)}
+.seg button svg{width:16px;height:16px}
+/* the switch labels are a step smaller than other buttons, by Jamie's choice */
+html .seg button{font-size:var(--t-meta)}
 .seg button[aria-checked="true"]{background:#fffaf0;color:var(--ink)}
 .seg button[aria-checked="true"]::before{content:"";position:absolute;inset:-1px;border:2px solid var(--ink);border-radius:inherit;pointer-events:none;filter:url(#ink)}
 .seg button:hover{color:var(--ink)}
