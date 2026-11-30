@@ -54,7 +54,7 @@ jobs:
       - name: Gather the published files
         run: |
           mkdir _site
-          cp -R index.html posts.json media data assets _site/
+          cp -R index.html posts.json media data assets brief _site/
 
       - uses: actions/configure-pages@v5
 

@@ -59,3 +59,9 @@ Everything in a database is published (there's no "show on site" checkbox). All 
 ## Checking your work
 
 There's no build step. Preview by serving the folder (for example `python3 -m http.server`) and opening it in a browser. Check desktop and phone widths, day and night (the sun toggles night), and the kitchen (the rooms slide). Content from Notion only appears locally after `npm run sync`, which needs `NOTION_TOKEN` in `.env`.
+
+## The private brief (jamie-catt.com/brief)
+
+- `brief/` is Jamie's private new-tab dashboard (greeting, weather, schedule, unread mail, Teo's day, "ask anything" to Perplexity). It's published but hidden: it shows nothing and goes to the home page unless Jamie's Comet extension answers. Keep `noindex`, never link to it, never add it to a sitemap, no analytics on it.
+- `extension/` is that extension (never published; the deploy only copies `brief/`). ID `pdhipenmfffplldiaihdfmomniffcjik`, fixed by the `key` in `manifest.json`; it reuses Jamie's existing Google OAuth client, so never change the key, client ID or redirect URI. Editing `brief/` goes live with a deploy; editing `background.js` or `manifest.json` means Jamie reloads the extension, so say so. After changing `brief/`, copy it to `extension/offline/` too.
+- Never show invented data on it; empty states only.

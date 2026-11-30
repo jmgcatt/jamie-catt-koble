@@ -1,0 +1,117 @@
+/* jamie-catt.com/brief: a private morning page. Same paper, ink, type and buttons as the house. */
+:root{
+  --paper:#fbf6ec; --paper-2:#f3e9d6; --ink:#4a3a2e; --ink-soft:#76614f; --link:#7a2633;
+  --moss:#6f9a69; --persimmon:#b25a3a; --amber:#f2b552; --indigo:#6f88bd;
+  --f-title:"La Belle Aurore",cursive;
+  --f-body:"Zen Maru Gothic",ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;
+  --wobble:16px 11px 18px 10px / 11px 17px 10px 16px;
+  --wob-btn:14px 11px 15px 10px / 11px 15px 10px 14px;
+  --wob-paper:6px 9px 5px 8px / 8px 5px 9px 6px;
+  --t-title:48px; --t-card:32px; --t-quote:20px; --t-body:18px; --t-meta:16px; --t-btn:20px;
+  --btn-h:42px;
+  color-scheme:light;
+}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){:root{--t-title:40px;--t-card:28px;--t-quote:18px;--t-body:18px;--t-meta:14px;--t-btn:18px}}
+@media (pointer:coarse){:root{--btn-h:46px}}
+:root{--paper-tex:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27160%27%20height%3D%27160%27%3E%3Cfilter%20id%3D%27g%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.7%27%20numOctaves%3D%272%27%20seed%3D%275%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%20.62%200%200%200%200%20.55%200%200%200%200%20.46%203.2%200%200%200%20-1.85%27%2F%3E%3C%2Ffilter%3E%3Cfilter%20id%3D%27h%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.7%27%20numOctaves%3D%272%27%20seed%3D%2712%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%20.93%200%200%200%200%20.9%200%200%200%200%20.84%203.2%200%200%200%20-1.7%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27160%27%20height%3D%27160%27%20filter%3D%27url%28%23h%29%27%20opacity%3D%27.6%27%2F%3E%3Crect%20width%3D%27160%27%20height%3D%27160%27%20filter%3D%27url%28%23g%29%27%20opacity%3D%27.42%27%2F%3E%3C%2Fsvg%3E") 0 0/160px 160px}
+
+html{background:var(--paper)}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:var(--t-body);-webkit-tap-highlight-color:transparent}
+body::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;mix-blend-mode:multiply;opacity:.09;background-image:var(--grain,none);background-size:180px}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+a{color:var(--link);text-underline-offset:3px}
+ul{list-style:none;margin:0;padding:0}
+
+/* type groups (same scale as the house) */
+h1{margin:0;font-family:var(--f-title);font-weight:400;font-size:var(--t-title);line-height:1.25;text-transform:lowercase;filter:url(#ink)}
+.card h2{margin:0 0 6px;font-family:var(--f-title);font-weight:400;font-size:var(--t-card);line-height:1.25;filter:url(#ink)}
+.meta,.tag,.when,.wx-row,.acct-status{font-family:var(--f-body);font-size:var(--t-meta);font-weight:400;text-transform:uppercase;letter-spacing:.08em;font-style:normal;color:var(--ink-soft)}
+.paper-btn,.clock,.ask-field input,.ask-field input::placeholder,.text-btn{font-family:var(--f-body);font-size:var(--t-btn);font-weight:400;font-variant-caps:normal;text-transform:lowercase;letter-spacing:.01em}
+
+/* top bar: greeting where the logo sits, clock and buttons on the right */
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:24px max(20px,env(safe-area-inset-right,0px)) 0 max(34px,env(safe-area-inset-left,0px))}
+.hello h1{line-height:1.1;margin-top:-2px}
+.hello .meta{margin:6px 0 0}
+.top-right{display:flex;align-items:center;gap:12px;height:var(--btn-h)}
+.clock{white-space:nowrap;font-variant-numeric:tabular-nums}
+.icon-btn{position:relative;display:grid;place-items:center;width:var(--btn-h);height:var(--btn-h);padding:0;background:#fffaf0;border:1.5px solid transparent;border-radius:var(--wob-btn);color:var(--ink);cursor:pointer}
+.icon-btn::before{content:"";position:absolute;inset:-2px;border:2.2px solid var(--ink);border-radius:inherit;pointer-events:none;filter:url(#ink)}
+.icon-btn svg{width:26px;height:26px;filter:url(#ink)}
+.icon-btn:hover{background:#fdf1e2}
+.icon-btn.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dot{position:absolute;top:-6px;right:-7px;width:14px;height:14px;background:var(--persimmon);border-radius:50%}
+.dot::before{content:"";position:absolute;inset:-1px;border:1.7px solid var(--ink);border-radius:50%;filter:url(#pencil)}
+
+/* account menu: the same paper slip as the house menu */
+.acct{position:relative}
+.acct-list{position:absolute;top:calc(100% + 10px);right:0;z-index:7;width:min(360px,calc(100vw - 32px));box-sizing:border-box;padding:12px 18px 16px 22px;
+  background:var(--paper-tex),#fffdf8;border:2px solid var(--ink);border-radius:var(--wob-paper);transform:rotate(-1.2deg);filter:drop-shadow(3px 5px 0 rgba(74,58,46,.14));animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:rotate(-1.2deg)}}
+.acct-row{padding:10px 0 12px;border-top:1.5px dashed rgba(118,97,79,.35)}
+.acct-row:first-child{border-top:0}
+.acct-row b{display:block;font-weight:500;font-size:var(--t-body);line-height:1.4}
+.acct-row .meta{margin:0;text-transform:none;letter-spacing:.01em;overflow-wrap:anywhere}
+.acct-status{margin:4px 0 0}
+.acct-status.bad{color:var(--link)}
+.acct-err{margin:4px 0 0;font-size:var(--t-body);line-height:1.4;color:var(--link);overflow-wrap:anywhere}
+.acct-actions{display:flex;align-items:center;gap:16px;margin-top:10px}
+.paper-btn{position:relative;display:inline-block;padding:7px 20px;background:#fffaf0;border:1.5px solid transparent;border-radius:var(--wob-btn);color:var(--ink);text-decoration:none;cursor:pointer}
+.paper-btn::before{content:"";position:absolute;inset:-2px;border:2.2px solid var(--ink);border-radius:inherit;pointer-events:none;filter:url(#ink)}
+.paper-btn:hover{background:#fdf1e2}
+.paper-btn[disabled]{opacity:.6;cursor:wait}
+.text-btn{padding:4px 0;background:none;border:0;color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* the cards: paper slips with an inked, slightly wobbly edge */
+.board{display:grid;grid-template-columns:minmax(250px,.8fr) 1fr 1fr;gap:34px;align-items:start;max-width:1240px;margin:0 auto;padding:40px max(34px,env(safe-area-inset-left,0px)) 150px}
+.col{display:grid;gap:34px}
+.card{position:relative;box-sizing:border-box;min-width:0;padding:16px 24px 22px;background:var(--paper-tex),#fffdf8;border-radius:var(--wob-paper)}
+.card::before{content:"";position:absolute;inset:0;border:2px solid var(--ink);border-radius:inherit;pointer-events:none;filter:url(#ink)}
+.board>.card:nth-child(2){transform:rotate(.6deg)}
+.board>.card:nth-child(3){transform:rotate(-.6deg)}
+.col .card:first-child{transform:rotate(-.8deg)}
+.col .card:last-child{transform:rotate(.8deg)}
+.items li{padding:10px 0 11px;border-top:1.5px dashed rgba(118,97,79,.3)}
+.items li:first-child{border-top:0;padding-top:4px}
+.items .ttl{display:block;margin:2px 0 0;font-size:var(--t-body);line-height:1.4;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+.items a.ttl:hover{color:var(--link)}
+.items .sub{display:block;font-size:var(--t-body);line-height:1.4;color:var(--ink-soft);overflow-wrap:anywhere}
+.items .line{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.items li.past{opacity:.5}
+.items li.now .when{color:var(--link)}
+.empty{margin:4px 0 0;font-size:var(--t-body);line-height:1.4;color:var(--ink-soft)}
+.tag{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tag i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c,var(--ink-soft));box-shadow:0 0 0 1.4px var(--ink)}
+
+/* weather: a small pencil drawing beside the numbers */
+.wx-main{display:flex;align-items:center;gap:16px}
+.wx-art{flex:none;width:104px;height:78px}
+.wx-art svg{width:100%;height:100%;overflow:visible}
+.wx-temp{font-size:var(--t-card);font-family:var(--f-body);line-height:1.1}
+.wx-desc{margin:2px 0 0;font-size:var(--t-body);line-height:1.4}
+.wx-row{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:4px 16px}
+
+/* teo's day: a lined index card, the writing sits on the rules */
+.lined{--rule:28px;background:#fffdf6;background-image:linear-gradient(90deg,transparent 18px,#e9aa9c 18px,#e9aa9c 19.5px,transparent 19.5px),repeating-linear-gradient(180deg,transparent 0 calc(var(--rule) - 1px),#d6e4ec calc(var(--rule) - 1px) var(--rule));background-position:0 var(--rule-off,8px);padding:8px 22px calc(var(--rule) - 8px) 34px}
+.lined h2{margin:0;line-height:calc(var(--rule) * 2)}
+.lined .rows li{line-height:var(--rule);font-size:var(--t-body)}
+
+/* ask anything: floats at the bottom centre */
+.ask{position:fixed;left:50%;bottom:max(26px,env(safe-area-inset-bottom,0px));z-index:10;width:min(620px,calc(100vw - 32px));transform:translateX(-50%);margin:0}
+.ask-field{position:relative;display:block;background:#fffaf0;border-radius:var(--wob-btn)}
+.ask-field::before{content:"";position:absolute;inset:-2px;border:2.2px solid var(--ink);border-radius:inherit;pointer-events:none;filter:url(#ink)}
+.ask-field:focus-within::before{border-color:var(--link)}
+.ask-field input{width:100%;box-sizing:border-box;padding:12px 18px;background:none;border:0;outline:0;color:var(--ink)}
+.ask-field input::placeholder{color:var(--ink-soft)}
+
+@media (max-width:1100px){.board{grid-template-columns:1fr 1fr}.col{grid-column:1 / -1;grid-template-columns:1fr 1fr}}
+@media (max-width:760px){
+  .top{flex-wrap:wrap;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+  .hello{flex:1 1 100%;order:2}
+  .top-right{order:1;margin-left:auto}
+  .board,.col{grid-template-columns:1fr}
+  .board{gap:26px;padding:24px 16px 130px}
+  .col{gap:26px}
+}
