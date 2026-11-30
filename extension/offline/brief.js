@@ -116,6 +116,12 @@
 
   function wire() {
     $('#refreshBtn').addEventListener('click', function () { if (!busy) run({ type: 'refresh' }); });
+    // the perplexity sidebar
+    var sb = $('#sideBtn'), side = $('#side');
+    function setSide(open) { side.hidden = !open; sb.setAttribute('aria-expanded', String(open)); document.body.classList.toggle('side-open', open); }
+    sb.addEventListener('click', function (e) { e.stopPropagation(); setSide(side.hidden); });
+    document.addEventListener('click', function (e) { if (!side.hidden && !side.contains(e.target) && !sb.contains(e.target)) setSide(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !side.hidden) { setSide(false); sb.focus(); } });
     var btn = $('#acctBtn'), list = $('#acctList');
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -267,6 +273,18 @@
     segs.forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); q.focus(); }); });
     function empty() { send.classList.toggle('empty', !q.value.trim()); }
     q.addEventListener('input', empty); empty();
+    // the bar stays one slim line until it's clicked or typed in
+    function open() { form.classList.add('open'); }
+    function maybeClose() {
+      setTimeout(function () {
+        if (!form.contains(document.activeElement) && !q.value.trim() && mic.getAttribute('aria-pressed') !== 'true') form.classList.remove('open');
+      }, 0);
+    }
+    form.addEventListener('pointerdown', open);
+    q.addEventListener('input', open);
+    form.addEventListener('focusout', maybeClose);
+    document.addEventListener('pointerdown', function (e) { if (!form.contains(e.target)) maybeClose(); });
+    q.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !q.value.trim()) { form.classList.remove('open'); } });
     form.addEventListener('submit', function (e) {
       var text = q.value.trim();
       if (!text) { e.preventDefault(); q.focus(); return; }
