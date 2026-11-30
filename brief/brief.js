@@ -112,6 +112,8 @@
     if ($('#greet').textContent !== g) $('#greet').textContent = g;
     $('#today').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
     $('#clock').textContent = time(now);
+    // roll over to tomorrow at 4 PM and back to today at midnight, without a reload
+    if (state && shownTomorrow !== null && showingTomorrow() !== shownTomorrow) renderEvents();
   }
 
   function wire() {
@@ -166,25 +168,50 @@
     $('#acctBtn').setAttribute('aria-label', any ? 'Menu: an account needs attention' : 'Menu');
   }
 
+  // from 4 PM (on the laptop's own clock, wherever it is) the schedule shows tomorrow
+  var TOMORROW_FROM = 16;
+  function dayStart(offset) { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + offset); return d; }
+  function showingTomorrow() {
+    if (new Date().getHours() < TOMORROW_FROM) return false;
+    var end = dayStart(2).getTime(), have = emails().filter(function (e) { return state.accounts[e].pulledAt > 0; });
+    // only once every account's calendar has been pulled far enough ahead (older extensions only pull today)
+    return have.length > 0 && have.every(function (e) { return (state.accounts[e].calThrough || 0) >= end; });
+  }
+  // an all-day event's date is a calendar day, not a moment: read it as local midnight
+  function when(v, allDay) {
+    if (allDay && /^\d{4}-\d{2}-\d{2}$/.test(v)) { var p = v.split('-'); return new Date(+p[0], p[1] - 1, +p[2]); }
+    return new Date(v);
+  }
+  var shownTomorrow = null;
   function renderEvents() {
+    var tmrw = showingTomorrow(); shownTomorrow = tmrw;
+    var from = dayStart(tmrw ? 1 : 0).getTime(), to = dayStart(tmrw ? 2 : 1).getTime();
+    var label = $('#calDay');
+    label.hidden = !tmrw;
+    label.textContent = tmrw ? 'tomorrow · ' + new Date(from).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) : '';
     var list = [];
     emails().forEach(function (email) {
-      (state.accounts[email].events || []).forEach(function (e) { list.push({ e: e, email: email }); });
+      (state.accounts[email].events || []).forEach(function (e) {
+        var s = when(e.start, e.allDay).getTime(), en = e.end ? when(e.end, e.allDay).getTime() : s + 1;
+        if (s < to && en > from) list.push({ e: e, email: email });
+      });
     });
-    if (!list.length) { $('#events').innerHTML = '<li><p class="empty">' + (haveData() ? 'nothing scheduled' : 'no data yet, check the account menu') + '</p></li>'; return; }
-    list.sort(function (x, y) { return (y.e.allDay - x.e.allDay) || (new Date(x.e.start) - new Date(y.e.start)); });
+    if (!list.length) { $('#events').innerHTML = '<li><p class="empty">' + (haveData() ? (tmrw ? 'nothing scheduled tomorrow' : 'nothing scheduled') : 'no data yet, check the account menu') + '</p></li>'; return; }
+    list.sort(function (x, y) { return (y.e.allDay - x.e.allDay) || (when(x.e.start) - when(y.e.start)); });
     var now = Date.now();
     $('#events').innerHTML = list.map(function (x) {
-      var e = x.e, when, cls = '';
-      if (e.allDay) when = 'all day';
+      var e = x.e, w, cls = '';
+      if (e.allDay) w = 'all day';
       else {
         var s = new Date(e.start), en = new Date(e.end);
-        when = time(s) + (e.end ? ' \u2013 ' + time(en) : '');
-        if (e.end && en.getTime() < now) cls = 'past';
-        else if (s.getTime() <= now) cls = 'now';
+        w = time(s) + (e.end ? ' – ' + time(en) : '');
+        if (!tmrw) {
+          if (e.end && en.getTime() < now) cls = 'past';
+          else if (s.getTime() <= now) cls = 'now';
+        }
       }
       var title = esc(e.title || '(no title)'), href = safeUrl(e.link);
-      return '<li class="' + cls + '"><span class="line"><span class="when">' + esc(when) + '</span>' + tag(x.email) + '</span>' +
+      return '<li class="' + cls + '"><span class="line"><span class="when">' + esc(w) + '</span>' + tag(x.email) + '</span>' +
         (href ? '<a class="ttl" href="' + esc(href) + '" target="_blank" rel="noopener">' + title + '</a>' : '<span class="ttl">' + title + '</span>') + '</li>';
     }).join('');
   }

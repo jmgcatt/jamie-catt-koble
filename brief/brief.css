@@ -90,7 +90,8 @@ body.side-open .top-left{position:relative;z-index:31}
 :root{--card-h:clamp(300px,calc(100vh - 360px),500px)}
 @supports (height:100dvh){:root{--card-h:clamp(300px,calc(100dvh - 360px),500px)}}
 .card{height:var(--card-h);display:flex;flex-direction:column}
-.card>h2{flex:none}
+.card>h2,.card>.cal-day{flex:none}
+.cal-day{margin:-4px 0 6px}
 .card>ul{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c9b48f transparent}
 .card>ul::-webkit-scrollbar{width:6px}
 .card>ul::-webkit-scrollbar-thumb{background:#c9b48f;border-radius:3px}

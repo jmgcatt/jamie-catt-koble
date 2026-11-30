@@ -2,6 +2,7 @@
   "mailQuery": "in:inbox is:unread newer_than:2d -category:promotions -category:social -category:updates",
   "mailMax": 5,
   "skipDeclined": true,
+  "calendarDays": 2,
   "dailyHour": 8,
   "newTab": [
     "^https://www\\.perplexity\\.ai/?\\?(.*&)?erp=new_tab",

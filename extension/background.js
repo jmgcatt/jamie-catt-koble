@@ -30,6 +30,7 @@ const DEFAULTS = {
   mailQuery: 'in:inbox is:unread newer_than:2d -category:promotions -category:social -category:updates',
   mailMax: 5,
   skipDeclined: true,
+  calendarDays: 2, // today and tomorrow; the page shows tomorrow's from 4 PM
   dailyHour: 8,
   newTab: ['^https://www\\.perplexity\\.ai/?\\?(.*&)?erp=new_tab', '^(chrome|comet)://newtab\\b'],
 };
@@ -47,6 +48,7 @@ function clean(c) {
   if (typeof c.mailQuery === 'string' && c.mailQuery.length < 500) o.mailQuery = c.mailQuery;
   if (Number.isInteger(c.mailMax) && c.mailMax >= 1 && c.mailMax <= 20) o.mailMax = c.mailMax;
   if (typeof c.skipDeclined === 'boolean') o.skipDeclined = c.skipDeclined;
+  if (Number.isInteger(c.calendarDays) && c.calendarDays >= 1 && c.calendarDays <= 7) o.calendarDays = c.calendarDays;
   if (Number.isInteger(c.dailyHour) && c.dailyHour >= 0 && c.dailyHour <= 23) o.dailyHour = c.dailyHour;
   if (Array.isArray(c.newTab) && c.newTab.every(x => typeof x === 'string') && compile(c.newTab).length) o.newTab = c.newTab.slice(0, 10);
   return o;
@@ -192,7 +194,7 @@ async function api(email, path) {
 
 function todayRange() {
   const a = new Date(); a.setHours(0, 0, 0, 0);
-  const b = new Date(a); b.setDate(b.getDate() + 1);
+  const b = new Date(a); b.setDate(b.getDate() + config.calendarDays);
   return [a.toISOString(), b.toISOString()];
 }
 
@@ -254,8 +256,12 @@ async function pull(email) {
   const patch = {}, errors = [];
   let signin = false;
   for (const [key, fn] of [['events', pullEvents], ['emails', pullEmails]]) {
-    try { patch[key] = await fn(email); }
+    try {
+      if (key === 'events') patch.calThrough = Date.parse(todayRange()[1]);
+      patch[key] = await fn(email);
+    }
     catch (e) {
+      if (key === 'events') delete patch.calThrough;
       if (e instanceof SigninError) signin = true;
       const m = e.message || String(e);
       errors.push(/failed to fetch|network/i.test(m) ? 'could not reach Google (offline?)' : m);
@@ -319,6 +325,7 @@ async function publicState() {
       needsSignin: !!a.needsSignin,
       error: String(a.error || ''),
       pulledAt: Number(a.pulledAt) || 0,
+      calThrough: Number(a.calThrough) || 0,
       events: (a.events || []).map(e => ({ title: e.title, start: e.start, end: e.end, allDay: !!e.allDay, calendar: e.calendar, link: e.link })),
       emails: (a.emails || []).map(m => ({ from: m.from, subject: m.subject, date: m.date, link: m.link })),
     };
