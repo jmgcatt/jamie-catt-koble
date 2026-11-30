@@ -18,14 +18,62 @@ const DEFAULT_ACCOUNTS = [
   { email: 'laro@laro.design', label: 'Laro Design' },
 ];
 const TZ = 'America/Los_Angeles';
-const DAILY_HOUR = 8;
 const G = 'https://www.googleapis.com';
+
+/* ---------- settings that live on the website ----------
+   https://jamie-catt.com/brief/config.json holds the settings Jamie may want to change (which mail to show,
+   how many, the morning refresh hour, which new-tab addresses to catch). The extension reads it on startup,
+   before each refresh and whenever the brief opens, so editing that file on the site is enough: no reinstall.
+   It's data only (no code). Anything missing or invalid falls back to these defaults. */
+const CONFIG_URL = 'https://jamie-catt.com/brief/config.json';
+const DEFAULTS = {
+  mailQuery: 'in:inbox is:unread newer_than:2d -category:promotions -category:social -category:updates',
+  mailMax: 5,
+  skipDeclined: true,
+  dailyHour: 8,
+  newTab: ['^https://www\\.perplexity\\.ai/?\\?(.*&)?erp=new_tab', '^(chrome|comet)://newtab\\b'],
+};
+let config = Object.assign({}, DEFAULTS);
+let newTabRes = compile(DEFAULTS.newTab);
+
+function compile(list) {
+  const out = [];
+  for (const src of list || []) { try { out.push(new RegExp(src)); } catch (e) {} }
+  return out;
+}
+function clean(c) {
+  const o = Object.assign({}, DEFAULTS);
+  if (!c || typeof c !== 'object') return o;
+  if (typeof c.mailQuery === 'string' && c.mailQuery.length < 500) o.mailQuery = c.mailQuery;
+  if (Number.isInteger(c.mailMax) && c.mailMax >= 1 && c.mailMax <= 20) o.mailMax = c.mailMax;
+  if (typeof c.skipDeclined === 'boolean') o.skipDeclined = c.skipDeclined;
+  if (Number.isInteger(c.dailyHour) && c.dailyHour >= 0 && c.dailyHour <= 23) o.dailyHour = c.dailyHour;
+  if (Array.isArray(c.newTab) && c.newTab.every(x => typeof x === 'string') && compile(c.newTab).length) o.newTab = c.newTab.slice(0, 10);
+  return o;
+}
+function use(c) { config = c; newTabRes = compile(c.newTab); }
+// the last settings fetched, so a quick restart offline still uses them
+const configLoaded = chrome.storage.local.get('config').then(({ config: c }) => { if (c) use(clean(c)); });
+// fetch the latest settings; true when they changed
+async function loadConfig() {
+  await configLoaded;
+  try {
+    const res = await fetch(CONFIG_URL, { cache: 'no-store' });
+    if (!res.ok) return false;
+    const c = clean(await res.json());
+    if (JSON.stringify(c) === JSON.stringify(config)) return false;
+    const hourChanged = c.dailyHour !== config.dailyHour;
+    use(c);
+    await chrome.storage.local.set({ config: c });
+    if (hourChanged) armDaily();
+    return true;
+  } catch (e) { return false; }
+}
+const within = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(false), ms))]);
 
 /* ---------- new tabs ---------- */
 
-const NEWTAB = /^https:\/\/www\.perplexity\.ai\/?\?(.*&)?erp=new_tab/;
-const NATIVE_NEWTAB = /^(chrome|comet):\/\/newtab\b/;
-const isNewTab = url => !!url && (NEWTAB.test(url) || NATIVE_NEWTAB.test(url));
+const isNewTab = url => !!url && newTabRes.some(re => re.test(url));
 const sent = new Map(); // tabId -> time, so one new tab is only redirected once
 
 function redirect(tabId, url) {
@@ -163,7 +211,7 @@ async function pullEvents(email) {
     for (const e of data.items || []) {
       if (e.status === 'cancelled') continue;
       const me = (e.attendees || []).find(a => a.self);
-      if (me && me.responseStatus === 'declined') continue;
+      if (config.skipDeclined && me && me.responseStatus === 'declined') continue;
       const start = e.start && (e.start.dateTime || e.start.date);
       const key = (e.iCalUID || e.id) + '|' + start;
       if (!start || seen.has(key)) continue;
@@ -184,7 +232,7 @@ async function pullEvents(email) {
 }
 
 async function pullEmails(email) {
-  const q = new URLSearchParams({ maxResults: '5', q: 'in:inbox is:unread newer_than:2d -category:promotions -category:social -category:updates' });
+  const q = new URLSearchParams({ maxResults: String(config.mailMax), q: config.mailQuery });
   const list = await api(email, '/gmail/v1/users/me/messages?' + q);
   const out = [];
   for (const m of list.messages || []) {
@@ -222,6 +270,7 @@ let running = null;
 function refreshAll() {
   if (!running) {
     running = (async () => {
+      await within(loadConfig(), 5000);
       const accounts = await getAccounts();
       await Promise.all(Object.keys(accounts).filter(e => accounts[e].connected).map(pull));
       await chrome.storage.local.set({ lastRefresh: Date.now() });
@@ -281,7 +330,10 @@ async function publicState() {
 
 async function handle(msg) {
   switch (msg && msg.type) {
-    case 'getState': break;
+    case 'getState':
+      // new settings on the site: pull again with them (the page waits for it when refreshing is true)
+      if (await within(loadConfig(), 1500)) refreshAll();
+      break;
     case 'connect': await connect(msg.email, { fresh: false }); break;
     case 'reconnect': await connect(msg.email, { fresh: true }); break;
     case 'refresh': await refreshAll(); break;
@@ -322,10 +374,10 @@ function laAt(y, m, d, hour) {
 }
 function nextDaily() {
   const now = Date.now(), p = laParts(now);
-  let t = laAt(p.year, p.month, p.day, DAILY_HOUR);
+  let t = laAt(p.year, p.month, p.day, config.dailyHour);
   if (t <= now + 1000) {
     const n = new Date(Date.UTC(p.year, p.month - 1, p.day + 1));
-    t = laAt(n.getUTCFullYear(), n.getUTCMonth() + 1, n.getUTCDate(), DAILY_HOUR);
+    t = laAt(n.getUTCFullYear(), n.getUTCMonth() + 1, n.getUTCDate(), config.dailyHour);
   }
   return t;
 }
@@ -335,5 +387,5 @@ chrome.alarms.onAlarm.addListener(a => {
   if (a.name !== 'daily') return;
   refreshAll().finally(armDaily);
 });
-chrome.runtime.onInstalled.addListener(async () => { await seed(); armDaily(); refreshAll(); });
-chrome.runtime.onStartup.addListener(async () => { await seed(); armDaily(); refreshAll(); });
+chrome.runtime.onInstalled.addListener(async () => { await seed(); await configLoaded; armDaily(); refreshAll(); });
+chrome.runtime.onStartup.addListener(async () => { await seed(); await configLoaded; armDaily(); refreshAll(); });

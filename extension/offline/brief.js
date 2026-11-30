@@ -86,9 +86,9 @@
     snapRules();
     if (document.fonts) document.fonts.ready.then(snapRules);
 
-    // data older than an hour gets refreshed now
+    // data older than an hour gets refreshed now (and a pull already under way, e.g. after new settings, is waited for)
     var stale = emails().some(function (e) { var a = state.accounts[e]; return a.connected && !a.needsSignin && Date.now() - a.pulledAt > HOUR; });
-    if (stale && !reply.refreshing) run({ type: 'refresh' });
+    if (stale || reply.refreshing) run({ type: 'refresh' });
     // pick up the morning refresh if the tab stays open
     setInterval(function () { if (!busy) send({ type: 'getState' }).then(show, function () {}); }, 10 * 60 * 1000);
   }

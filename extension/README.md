@@ -12,7 +12,8 @@ unread mail for the three Google accounts (read-only). Installed only on Jamie's
 2. "Load unpacked" and pick this `extension` folder.
 3. Open a new tab, click the person icon, and press "connect" for each account.
 
-## What needs a reload
-Only changes to `background.js` or `manifest.json` (reload in `comet://extensions`).
+## What needs a reinstall
+Only changes to `background.js` or `manifest.json`. Settings (mail filter and count, declined events,
+the morning refresh hour, new-tab addresses) live in `brief/config.json` on the website and apply without one.
 The page lives on the website (`brief/`) and updates with every deploy.
 `offline/` is a copy of `brief/`, shown only when the laptop is offline.
