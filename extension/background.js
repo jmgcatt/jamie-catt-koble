@@ -184,7 +184,7 @@ async function pullEvents(email) {
 }
 
 async function pullEmails(email) {
-  const q = new URLSearchParams({ maxResults: '5', q: 'in:inbox is:unread newer_than:2d' });
+  const q = new URLSearchParams({ maxResults: '5', q: 'in:inbox is:unread newer_than:2d -category:promotions -category:social -category:updates' });
   const list = await api(email, '/gmail/v1/users/me/messages?' + q);
   const out = [];
   for (const m of list.messages || []) {
