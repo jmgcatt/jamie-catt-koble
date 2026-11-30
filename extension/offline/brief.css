@@ -72,6 +72,14 @@ h1{margin:0;font-family:var(--f-title);font-weight:400;font-size:var(--t-title);
 
 /* the cards: paper slips with an inked, slightly wobbly edge */
 .board{display:grid;grid-template-columns:minmax(250px,.8fr) 1fr 1fr;gap:34px;align-items:start;max-width:1240px;margin:0 auto;padding:40px max(34px,env(safe-area-inset-left,0px)) 150px}
+/* every card is the same height; a long list scrolls inside its card */
+:root{--card-h:clamp(300px,calc(100vh - 330px),500px)}
+@supports (height:100dvh){:root{--card-h:clamp(300px,calc(100dvh - 330px),500px)}}
+.card{height:var(--card-h);display:flex;flex-direction:column}
+.card>h2{flex:none}
+.card>ul{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c9b48f transparent}
+.card>ul::-webkit-scrollbar{width:6px}
+.card>ul::-webkit-scrollbar-thumb{background:#c9b48f;border-radius:3px}
 .card{position:relative;box-sizing:border-box;min-width:0;padding:16px 24px 22px;text-align:center;background:var(--paper-tex),#fffdf8;border-radius:var(--wob-paper)}
 .card::before{content:"";position:absolute;inset:0;border:2px solid var(--ink);border-radius:inherit;pointer-events:none;filter:url(#ink)}
 .board>.card:nth-child(2){transform:rotate(.6deg)}
@@ -115,4 +123,5 @@ h1{margin:0;font-family:var(--f-title);font-weight:400;font-size:var(--t-title);
   .board{grid-template-columns:1fr}
   .wx-desc{display:none}
   .board{gap:26px;padding:24px 16px 130px}
+  :root{--card-h:clamp(260px,55vh,420px)}
 }
