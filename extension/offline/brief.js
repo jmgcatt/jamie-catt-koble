@@ -157,7 +157,7 @@
         '<div class="acct-actions">' + act + '</div></div>';
     }).join('');
     $('#acctDot').hidden = !any;
-    $('#acctBtn').setAttribute('aria-label', any ? 'Accounts: one needs attention' : 'Accounts');
+    $('#acctBtn').setAttribute('aria-label', any ? 'Menu: an account needs attention' : 'Menu');
   }
 
   function renderEvents() {

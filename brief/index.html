@@ -44,16 +44,16 @@
   <div class="hello">
     <h1 id="greet"></h1>
     <p class="meta" id="today"></p>
+    <p class="wx" id="wx" hidden></p>
   </div>
   <div class="top-right">
-    <span class="wx" id="wx" hidden></span>
     <span class="clock" id="clock"></span>
     <button class="icon-btn" id="refreshBtn" type="button" aria-label="Refresh">
       <svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.6 10.4 A8.4 8.4 0 1 0 22.2 16.4"/><path d="M22.4 5.4 L21.8 10.8 L16.4 10.2"/></g></svg>
     </button>
     <div class="acct">
-      <button class="icon-btn" id="acctBtn" type="button" aria-label="Accounts" aria-expanded="false" aria-controls="acctList">
-        <svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.8 C10.9 4.7 9.3 7.2 9.5 9.9 C9.7 12.6 11.5 14.4 14 14.3 C16.6 14.2 18.4 12.4 18.5 9.7 C18.6 7 17 4.9 14 4.8 Z" fill="#fffaf0"/><path d="M5.6 23.4 C6.2 19.2 9.6 16.8 14 16.9 C18.5 17 21.8 19.4 22.4 23.4"/></g></svg>
+      <button class="icon-btn" id="acctBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="acctList">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 8.4 Q14 7.4 23 8.6"/><path d="M5.4 14.2 Q14.2 15 22.6 13.8"/><path d="M5 19.8 Q13.6 19 23 20.2"/></g></svg>
         <span class="dot" id="acctDot" hidden></span>
       </button>
       <div class="acct-list" id="acctList" hidden></div>
