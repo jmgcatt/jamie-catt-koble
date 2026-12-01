@@ -44,8 +44,8 @@ h1{margin:0;font-family:var(--f-title);font-weight:400;font-size:var(--t-title);
 .side-list li:first-child{border-top:0}
 .side-link{color:var(--ink);text-decoration:none}
 .side-link:hover{color:var(--link)}
-.hello h1{line-height:1.1;margin-top:-2px}
-.hello .meta{margin:6px 0 0}
+.hello h1{line-height:1.1;margin-top:-2px;font-size:calc(var(--t-title) * 1.2)} /* the greeting is a little bigger than other titles, by Jamie's choice */
+.hello .meta{margin:16px 0 0}
 .top-right{display:flex;align-items:center;gap:12px;height:var(--btn-h)}
 .clock{white-space:nowrap;font-variant-numeric:tabular-nums}
 .icon-btn{position:relative;display:grid;place-items:center;width:var(--btn-h);height:var(--btn-h);padding:0;background:#fffaf0;border:1.5px solid transparent;border-radius:var(--wob-btn);color:var(--ink);cursor:pointer}
@@ -93,8 +93,8 @@ h1{margin:0;font-family:var(--f-title);font-weight:400;font-size:var(--t-title);
 .board>.card:nth-child(3){transform:rotate(-.6deg)}
 .board>.card:nth-child(4){transform:rotate(.5deg)}
 .board>.card:nth-child(1){transform:rotate(.8deg)}
-.items li{padding:10px 0 11px;border-top:1.5px dashed rgba(118,97,79,.3)}
-.items li:first-child{border-top:0;padding-top:4px}
+.items li{padding:13px 0 14px}
+.items li:first-child{padding-top:4px}
 .items .ttl{display:block;margin:2px 0 0;font-size:var(--t-body);line-height:1.4;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
 .items a.ttl:hover{color:var(--link)}
 .items .sub{display:block;font-size:var(--t-body);line-height:1.4;color:var(--ink-soft);overflow-wrap:anywhere}
