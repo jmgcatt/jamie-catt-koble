@@ -37,7 +37,6 @@
   Promise.all([first, ready]).then(function (res) { start(res[0]); }, function () {});
 
   // ---------- the page ----------
-  var COLORS = { 'jmgcatt@gmail.com': 'var(--moss)', 'jamie.catt@10kr.co': 'var(--indigo)', 'laro@laro.design': 'var(--persimmon)' };
   var HOUR = 3600 * 1000;
   var state = null, busy = false;
   var $ = function (s) { return document.querySelector(s); };
@@ -52,10 +51,14 @@
     var d = new Date(t), today = new Date();
     return d.toDateString() === today.toDateString() ? time(d) : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toLowerCase() + ', ' + time(d);
   }
+  // the account each item came from, as a small caps label
   function tag(email) {
     var a = state.accounts[email] || {};
-    return '<span class="tag" style="--c:' + (COLORS[email] || 'var(--ink-soft)') + '"><i></i>' + esc(a.label || email) + '</span>';
+    return '<span class="tag">' + esc(a.label || email) + '</span>';
   }
+  // event titles without emoji
+  var EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{1F1E6}-\u{1F1FF}\u{FE0F}\u{200D}\u{20E3}]/gu;
+  function noEmoji(t) { return String(t || '').replace(EMOJI, '').replace(/\s{2,}/g, ' ').trim(); }
   function emails() {
     var order = state.order || [];
     return Object.keys(state.accounts).sort(function (a, b) {
@@ -118,9 +121,9 @@
 
   function wire() {
     $('#refreshBtn').addEventListener('click', function () { if (!busy) run({ type: 'refresh' }); });
-    // the perplexity sidebar
+    // the perplexity menu
     var sb = $('#sideBtn'), side = $('#side');
-    function setSide(open) { side.hidden = !open; sb.setAttribute('aria-expanded', String(open)); document.body.classList.toggle('side-open', open); }
+    function setSide(open) { side.hidden = !open; sb.setAttribute('aria-expanded', String(open)); }
     sb.addEventListener('click', function (e) { e.stopPropagation(); setSide(side.hidden); });
     document.addEventListener('click', function (e) { if (!side.hidden && !side.contains(e.target) && !sb.contains(e.target)) setSide(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !side.hidden) { setSide(false); sb.focus(); } });
@@ -210,7 +213,7 @@
           else if (s.getTime() <= now) cls = 'now';
         }
       }
-      var title = esc(e.title || '(no title)'), href = safeUrl(e.link);
+      var title = esc(noEmoji(e.title) || '(no title)'), href = safeUrl(e.link);
       return '<li class="' + cls + '"><span class="line"><span class="when">' + esc(w) + '</span>' + tag(x.email) + '</span>' +
         (href ? '<a class="ttl" href="' + esc(href) + '" target="_blank" rel="noopener">' + title + '</a>' : '<span class="ttl">' + title + '</span>') + '</li>';
     }).join('');
@@ -286,15 +289,6 @@
   // ---------- ask anything: search or computer, talk to type, send ----------
   function askBar() {
     var form = $('#ask'), q = $('#askQ'), send = $('#sendBtn'), mic = $('#micBtn');
-    var segs = [].slice.call(document.querySelectorAll('.seg button')), mode = 'search';
-    try { if (localStorage.getItem('askMode') === 'computer') mode = 'computer'; } catch (e) {}
-    function setMode(m) {
-      mode = m;
-      segs.forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-mode') === m)); });
-      try { localStorage.setItem('askMode', m); } catch (e) {}
-    }
-    setMode(mode);
-    segs.forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); q.focus(); }); });
     function empty() { send.classList.toggle('empty', !q.value.trim()); }
     q.addEventListener('input', empty); empty();
     // the bar stays one slim line until it's clicked or typed in
@@ -312,13 +306,6 @@
     form.addEventListener('submit', function (e) {
       var text = q.value.trim();
       if (!text) { e.preventDefault(); q.focus(); return; }
-      if (mode === 'computer') {
-        // Perplexity has no documented link that fills in a Computer task, so the question is also
-        // put on the clipboard: if it isn't filled in already, paste it there.
-        e.preventDefault();
-        var go = function () { location.href = 'https://www.perplexity.ai/computer?q=' + encodeURIComponent(text); };
-        try { navigator.clipboard.writeText(text).then(go, go); } catch (err) { go(); }
-      }
     });
 
     // talk to type, where the browser can do it
