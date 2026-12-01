@@ -262,7 +262,7 @@
     // one long range, so no ridge line shows through another
     var m = 'M-200,' + B + ' L-60,640 L60,680 L200,540 L300,500 L420,580 L540,620 L640,690 L730,706 L830,650 L940,680 L1080,600 L1200,560 L1330,630 L1440,590 L1560,650 L1700,' + B;
     piece({ fill: [[m + 'V' + B + 'H-200Z', '#bfc8d9', .52]], line: [m, 'M280,514l-30,40M330,524l26,34M1180,572l-24,30M1226,572l30,36'], color: '#6d7a98', lw: 2 });
-    piece({ fill: [['M-200,' + B + ' H1800 V900 H-200Z', '#c9d9b4', .35]] });
+    piece({ fill: [['M-200,' + B + ' H1800 V1100 H-200Z', '#c9d9b4', .35]] });
     [[70, B, 110, 46], [130, B + 4, 140, 54], [20, B + 6, 80, 34], [1470, B, 120, 48], [1540, B + 4, 96, 40], [1410, B + 6, 74, 32], [620, B + 2, 64, 28], [980, B + 2, 56, 26]].forEach(function (t) {
       var p = pine(t[0], t[1], t[2], t[3]);
       piece({ occ: p, fill: [[p, '#7fa875', .85]], line: [p, pineLines(t[0], t[1], t[2], t[3])], color: '#4f7a4c', lw: 1.8 });
@@ -281,9 +281,6 @@
       var x = f[0], y = f[1];
       piece({ fill: [[ell(x - 4, y, 3) + ell(x + 4, y, 3) + ell(x, y - 4, 3) + ell(x, y + 4, 3), f[2], 1], [ell(x, y, 2), '#f2c45a', 1]], line: ['M' + x + ',' + (y + 6) + 'v8'], color: '#4f7a4c', lw: 1.4 });
     });
-    var gr = rng(12), dots = '';
-    for (var i = 0; i < 160; i++) dots += ell(r1(-100 + gr() * 1800), r1(912 + gr() * 90), r1(1.6 + gr() * 1.6), r1(1.2 + gr()));
-    piece({ fill: [['M-200,906 H1800 V1100 H-200Z', '#dccbab', .55]], line: ['M-200,906H1800', { d: dots, 'stroke-width': 1.1 }], color: '#9a8668', lw: 2 });
   }
 
   // ---------- ask anything: search or computer, talk to type, send ----------

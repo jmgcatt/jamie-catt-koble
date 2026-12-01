@@ -85,10 +85,10 @@ body.side-open .top-left{position:relative;z-index:31}
 .text-btn{padding:4px 0;background:none;border:0;color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
 /* the cards: paper slips with an inked, slightly wobbly edge */
-.board{display:grid;grid-template-columns:minmax(250px,.8fr) 1fr 1fr;gap:34px;align-items:start;max-width:1240px;margin:0 auto;padding:40px max(34px,env(safe-area-inset-left,0px)) 190px}
+.board{display:grid;grid-template-columns:minmax(250px,.8fr) 1fr 1fr;gap:34px;align-items:start;max-width:1240px;margin:0 auto;padding:40px max(34px,env(safe-area-inset-left,0px)) 200px}
 /* every card is the same height; a long list scrolls inside its card */
-:root{--card-h:clamp(300px,calc(100vh - 360px),500px)}
-@supports (height:100dvh){:root{--card-h:clamp(300px,calc(100dvh - 360px),500px)}}
+:root{--card-h:clamp(260px,calc(100vh - 420px),500px)}
+@supports (height:100dvh){:root{--card-h:clamp(260px,calc(100dvh - 420px),500px)}}
 .card{height:var(--card-h);display:flex;flex-direction:column}
 .card>h2,.card>.cal-day{flex:none}
 .cal-day{margin:-4px 0 6px}
