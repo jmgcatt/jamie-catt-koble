@@ -349,7 +349,7 @@
   }
   function renderStudy() {
     var el = $('#study');
-    if (study.error === 'old') { el.innerHTML = '<li><p class="empty">reinstall the extension to see your study lessons</p></li>'; return; }
+    if (study.error === 'old') { el.innerHTML = '<li><p class="empty">install extension version 1.3 to see your study lessons</p></li>'; return; }
     if (study.error === 'connect') { el.innerHTML = '<li><p class="empty">connect notion in the menu</p></li>'; return; }
     if (study.error) { el.innerHTML = '<li><p class="empty">' + esc(study.error) + '</p></li>'; return; }
     var out = '';
