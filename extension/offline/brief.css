@@ -149,3 +149,6 @@ h1{margin:0;font-family:var(--f-title);font-weight:400;font-size:var(--t-title);
 .tick[aria-pressed="true"]{background:#e8efdc}
 .study li.done .ttl{color:var(--ink-soft)}
 .study .open-link{color:var(--ink);text-underline-offset:3px}
+.study .note.lesson{margin-top:2px}
+.study .note.lesson+.note.lesson{margin-top:0}
+.study .ttl+.note.lesson{margin-top:6px}

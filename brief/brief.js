@@ -367,6 +367,8 @@
       var Q = D.properties, dDone = psel(Q.Progress) === 'Practiced', n = Q.Order && Q.Order.number;
       out += '<li class="' + (dDone ? 'done' : '') + '"><span class="line">' + (n != null ? '<span class="when">module ' + esc(n) + '</span>' : '') + '<span class="tag">drawing</span></span>' +
         '<span class="ttl">' + esc(ptext(Q.Module)) + '</span>' +
+        // the module's lessons, one per line, as listed in the Drawing Module Log
+        ptext(Q.Lessons).split('\n').filter(function (x) { return x.trim(); }).map(function (x) { return '<span class="note lesson">' + esc(x.trim()) + '</span>'; }).join('') +
         '<span class="study-actions"><button class="paper-btn tick" type="button" data-study="drawing" aria-pressed="' + dDone + '">' + (dDone ? CHECK + 'done' : 'mark done') + '</button></span></li>';
     } else out += '<li><span class="line"><span class="tag">drawing</span></span><p class="empty">' + (study.drawingCount ? 'every module is done' : 'no modules yet') + '</p></li>';
     el.innerHTML = out;
