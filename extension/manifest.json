@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Jamie's Brief",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Opens jamie-catt.com/brief on every new tab and keeps today's calendar and unread mail for it. Read-only.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoWHoXnHR7sJC9bz3yCpta7HG+MLZ2JfayWpkO7tW7sxloiJPPqyUvooMQSc/DpIko+X61+xlG6BXOnkPP4bnaRqnCPHGNTJTvqB6oKKu9jPB0FrSE9jh50t480Z2CPw7k+UDcviY3aVb4rRYDm61e7ubQAU7knZOguiNttM972fmki81sHxTDAz9bzsskAOUhdzi+/RSByiUKTWMjoEC+ZPhnXaI3hwux5g/gaA2TCz//Xe6rBIA7DArrEsmmnhT6tBDfK/jpYAvC3kXNNjE195C8NUj3IFHuzTFGEQrI72OB7HN3F9e/BxgRDvOs6P10dko6JjH/LZ2yVnKVItTkQIDAQAB",
   "permissions": [
@@ -12,7 +12,8 @@
   ],
   "host_permissions": [
     "https://www.googleapis.com/*",
-    "https://jamie-catt.com/*"
+    "https://jamie-catt.com/*",
+    "https://api.notion.com/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -21,5 +22,6 @@
     "matches": [
       "https://jamie-catt.com/*"
     ]
-  }
+  },
+  "options_page": "options.html"
 }

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jamie's Brief settings</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=La+Belle+Aurore&family=Zen+Maru+Gothic:wght@400;500&display=swap">
+<link rel="stylesheet" href="options.css">
+</head>
+<body>
+<main>
+  <h1>settings</h1>
+  <section>
+    <h2>notion</h2>
+    <p>Paste your Notion integration key. It stays in this extension on this laptop and is only sent to Notion.</p>
+    <label class="field"><span class="sr-only">Notion key</span><input type="password" id="key" placeholder="ntn_..." autocomplete="off" spellcheck="false"></label>
+    <div class="row"><button type="button" class="btn" id="save">save</button><button type="button" class="plain" id="clear">remove key</button></div>
+    <p class="status" id="status"></p>
+  </section>
+</main>
+<script src="options.js"></script>
+</body>
+</html>

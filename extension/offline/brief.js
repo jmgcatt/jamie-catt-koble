@@ -94,7 +94,7 @@
     var stale = emails().some(function (e) { var a = state.accounts[e]; return a.connected && !a.needsSignin && Date.now() - a.pulledAt > HOUR; });
     if (stale || reply.refreshing) run({ type: 'refresh' });
     // pick up the morning refresh if the tab stays open
-    setInterval(function () { if (!busy) send({ type: 'getState' }).then(show, function () {}); }, 10 * 60 * 1000);
+    setInterval(function () { if (!busy) send({ type: 'getState' }).then(function (r) { show(r); loadStudy(); }, function () {}); }, 10 * 60 * 1000);
   }
 
   function run(msg, btn) {
@@ -115,12 +115,13 @@
     if ($('#greet').textContent !== g) $('#greet').textContent = g;
     $('#today').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
     $('#clock').textContent = time(now);
+    renderTeo();
     // roll over to tomorrow at 4 PM and back to today at midnight, without a reload
     if (state && shownTomorrow !== null && showingTomorrow() !== shownTomorrow) renderEvents();
   }
 
   function wire() {
-    $('#refreshBtn').addEventListener('click', function () { if (!busy) run({ type: 'refresh' }); });
+    $('#refreshBtn').addEventListener('click', function () { if (!busy) { run({ type: 'refresh' }); loadStudy(); } });
     // the perplexity menu
     var sb = $('#sideBtn'), side = $('#side');
     function setSide(open) { side.hidden = !open; sb.setAttribute('aria-expanded', String(open)); }
@@ -141,6 +142,7 @@
       var b = e.target.closest('button[data-act]');
       if (!b) return;
       e.stopPropagation();
+      if (b.getAttribute('data-act') === 'settings') { send({ type: 'openSettings' }).catch(function () {}); return; }
       run({ type: b.getAttribute('data-act'), email: b.getAttribute('data-email') }, b);
     });
   }
@@ -150,6 +152,7 @@
     renderAccounts();
     renderEvents();
     renderMail();
+    if (!studyLoaded) { studyLoaded = true; loadStudy(); }
   }
 
   function renderAccounts() {
@@ -167,6 +170,14 @@
         (a.error ? '<p class="acct-err">' + esc(a.error) + '</p>' : '') +
         '<div class="acct-actions">' + act + '</div></div>';
     }).join('');
+    // notion (study card): connected with a key on the extension's settings page
+    if (state.notion) {
+      var nOk = !!state.notion.connected;
+      if (!nOk) any = true;
+      $('#acctList').insertAdjacentHTML('beforeend', '<div class="acct-row"><b>Notion</b><p class="meta">study logs</p>' +
+        '<p class="acct-status' + (nOk ? '' : ' bad') + '">' + (nOk ? 'connected' : 'not connected') + '</p>' +
+        '<div class="acct-actions"><button class="paper-btn" type="button" data-act="settings">' + (nOk ? 'settings' : 'connect') + '</button></div></div>');
+    }
     $('#acctDot').hidden = !any;
     $('#acctBtn').setAttribute('aria-label', any ? 'Menu: an account needs attention' : 'Menu');
   }
@@ -191,7 +202,7 @@
     var from = dayStart(tmrw ? 1 : 0).getTime(), to = dayStart(tmrw ? 2 : 1).getTime();
     var label = $('#calDay');
     label.hidden = !tmrw;
-    label.textContent = tmrw ? 'tomorrow · ' + new Date(from).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) : '';
+    label.textContent = tmrw ? 'tomorrow \u00b7 ' + new Date(from).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) : '';
     var list = [];
     emails().forEach(function (email) {
       (state.accounts[email].events || []).forEach(function (e) {
@@ -207,7 +218,10 @@
       if (e.allDay) w = 'all day';
       else {
         var s = new Date(e.start), en = new Date(e.end);
-        w = time(s) + (e.end ? ' – ' + time(en) : '');
+        // "9:30 - 10:00 am" when both ends share am/pm, to keep the line short
+        var t1 = time(s), t2 = e.end ? time(en) : '';
+        if (t2 && t1.slice(-2) === t2.slice(-2)) t1 = t1.slice(0, -3);
+        w = t1 + (t2 ? ' \u2013 ' + t2 : '');
         if (!tmrw) {
           if (e.end && en.getTime() < now) cls = 'past';
           else if (s.getTime() <= now) cls = 'now';
@@ -285,6 +299,91 @@
       piece({ fill: [[ell(x - 4, y, 3) + ell(x + 4, y, 3) + ell(x, y - 4, 3) + ell(x, y + 4, 3), f[2], 1], [ell(x, y, 2), '#f2c45a', 1]], line: ['M' + x + ',' + (y + 6) + 'v8'], color: '#4f7a4c', lw: 1.4 });
     });
   }
+
+  // ---------- teo's day: only the part of the day it is now ----------
+  var TEO = [
+    ['morning', 480, 'potty'], ['morning', 495, '5-10 min training & breakfast puzzle'], ['morning', 525, 'potty & clean up'], ['morning', 540, 'downtime & nap in crate'],
+    ['midday', 720, 'potty'], ['midday', 735, '5-10 min training & lunch bowl with vitamins'], ['midday', 750, '10 min playtime (tug or fetch)'], ['midday', 765, 'potty & clean up'], ['midday', 780, 'downtime & nap in crate'],
+    ['evening', 1080, 'potty'], ['evening', 1095, '5-10 min training & dinner puzzle'], ['evening', 1125, 'potty'], ['evening', 1140, 'social time + extended playtime (tug or fetch)'], ['evening', 1260, 'final potty & clean up'], ['evening', 1290, 'bedtime in crate']
+  ];
+  // morning until 11 am, midday until 4 pm, then evening
+  function teoPart(min) { return min < 660 ? 'morning' : min < 960 ? 'midday' : 'evening'; }
+  var shownTeo = '';
+  function renderTeo() {
+    var d = new Date(), min = d.getHours() * 60 + d.getMinutes(), part = teoPart(min), key = part + ':' + Math.floor(min / 5);
+    if (key === shownTeo) return;
+    shownTeo = key;
+    $('#teoPart').textContent = part;
+    $('#teoList').innerHTML = TEO.filter(function (t) { return t[0] === part; }).map(function (t, i, all) {
+      var next = all[i + 1], past = next ? next[1] <= min : t[1] + 30 <= min, now = !past && t[1] <= min;
+      var h = Math.floor(t[1] / 60), m = t[1] % 60, label = ((h + 11) % 12 + 1) + ':' + ('0' + m).slice(-2) + (h < 12 ? ' am' : ' pm');
+      return '<li class="' + (past ? 'past' : now ? 'now' : '') + '"><span class="line"><span class="when">' + label + '</span></span><span class="ttl">' + esc(t[2]) + '</span></li>';
+    }).join('');
+  }
+
+  // ---------- study: today's language lesson and drawing module, from Notion ----------
+  // language: the row for today in the Language Study Log (filled by the daily Perplexity lesson task)
+  // drawing: the first module in the Drawing Module Log that isn't practiced (or the one finished today)
+  var studyLoaded = false, study = { language: null, drawing: null, error: '' };
+  var CHECK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.6 10.6 L8 14.8 L16.6 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function ptext(p) { if (!p) return ''; var a = p.title || p.rich_text || []; return a.map(function (t) { return t.plain_text || ''; }).join(''); }
+  function psel(p) { return p && p.select ? p.select.name : ''; }
+  function pdate(p) { return p && p.date ? p.date.start : ''; }
+  function loadStudy() {
+    if (!state.notion) { study.error = 'old'; renderStudy(); return; }
+    if (!state.notion.connected) { study.error = 'connect'; renderStudy(); return; }
+    var today = ymd(new Date());
+    Promise.all([
+      send({ type: 'notionQuery', db: 'language', body: { filter: { property: 'Study Date', date: { equals: today } }, page_size: 5 } }),
+      send({ type: 'notionQuery', db: 'drawing', body: { sorts: [{ property: 'Order', direction: 'ascending' }], page_size: 100 } })
+    ]).then(function (r) {
+      study.error = '';
+      study.language = r[0].rows[0] || null;
+      var rows = r[1].rows;
+      study.drawing = rows.filter(function (x) { return pdate(x.properties['Completed On']) === today; })[0] ||
+        rows.filter(function (x) { var g = psel(x.properties.Progress); return g !== 'Practiced' && g !== 'Skipped'; })[0] || null;
+      study.drawingCount = rows.length;
+      renderStudy();
+    }, function (e) { study.error = (e && e.message) || 'could not reach notion'; renderStudy(); });
+  }
+  function renderStudy() {
+    var el = $('#study');
+    if (study.error === 'old') { el.innerHTML = '<li><p class="empty">reinstall the extension to see your study lessons</p></li>'; return; }
+    if (study.error === 'connect') { el.innerHTML = '<li><p class="empty">connect notion in the menu</p></li>'; return; }
+    if (study.error) { el.innerHTML = '<li><p class="empty">' + esc(study.error) + '</p></li>'; return; }
+    var out = '';
+    var L = study.language;
+    if (L) {
+      var P = L.properties, done = psel(P.Progress) === 'Practiced', chat = safeUrl(P['Lesson Chat'] && P['Lesson Chat'].url);
+      out += '<li class="' + (done ? 'done' : '') + '"><span class="line"><span class="when">' + esc(psel(P.Language) || 'language') + '</span><span class="tag">language</span></span>' +
+        '<span class="ttl">' + esc(ptext(P.Session)) + '</span>' +
+        (ptext(P.Focus) ? '<span class="note">' + esc(ptext(P.Focus)) + '</span>' : '') +
+        '<span class="study-actions">' + (chat ? '<a class="open-link" href="' + esc(chat) + '">open lesson</a>' : '') +
+        '<button class="paper-btn tick" type="button" data-study="language" aria-pressed="' + done + '">' + (done ? CHECK + 'practiced' : 'mark practiced') + '</button></span></li>';
+    } else out += '<li><span class="line"><span class="tag">language</span></span><p class="empty">no lesson today</p></li>';
+    var D = study.drawing;
+    if (D) {
+      var Q = D.properties, dDone = psel(Q.Progress) === 'Practiced', n = Q.Order && Q.Order.number;
+      out += '<li class="' + (dDone ? 'done' : '') + '"><span class="line">' + (n != null ? '<span class="when">module ' + esc(n) + '</span>' : '') + '<span class="tag">drawing</span></span>' +
+        '<span class="ttl">' + esc(ptext(Q.Module)) + '</span>' +
+        '<span class="study-actions"><button class="paper-btn tick" type="button" data-study="drawing" aria-pressed="' + dDone + '">' + (dDone ? CHECK + 'done' : 'mark done') + '</button></span></li>';
+    } else out += '<li><span class="line"><span class="tag">drawing</span></span><p class="empty">' + (study.drawingCount ? 'every module is done' : 'no modules yet') + '</p></li>';
+    el.innerHTML = out;
+  }
+  // tick off (or untick) a lesson; the change is saved in Notion
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button[data-study]');
+    if (!b) return;
+    var which = b.getAttribute('data-study'), row = study[which], on = b.getAttribute('aria-pressed') !== 'true', props;
+    if (!row) return;
+    if (which === 'language') props = { Progress: { select: { name: on ? 'Practiced' : 'Ready to study' } } };
+    else props = { Progress: { select: { name: on ? 'Practiced' : 'Planned' } }, 'Completed On': { date: on ? { start: ymd(new Date()) } : null } };
+    b.disabled = true;
+    send({ type: 'notionUpdate', db: which, pageId: row.id, properties: props }).then(function (r) {
+      study[which] = r.row; renderStudy();
+    }, function (err) { b.disabled = false; study.error = (err && err.message) || 'could not save to notion'; renderStudy(); });
+  });
 
   // ---------- ask anything: search or computer, talk to type, send ----------
   function askBar() {

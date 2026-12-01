@@ -28,7 +28,7 @@ ul{list-style:none;margin:0;padding:0}
 h1{margin:0;font-family:var(--f-title);font-weight:400;font-size:var(--t-title);line-height:1.25;text-transform:lowercase;filter:url(#ink)}
 .card h2{margin:0 0 6px;font-family:var(--f-title);font-weight:400;font-size:var(--t-card);line-height:1.25;filter:url(#ink)}
 .meta,.tag,.when,.acct-status{font-family:var(--f-body);font-size:var(--t-meta);font-weight:400;text-transform:uppercase;letter-spacing:.08em;font-style:normal;color:var(--ink-soft)}
-.paper-btn,.clock,.wx,.side-link,.ask-field input,.ask-field input::placeholder,.text-btn{font-family:var(--f-body);font-size:var(--t-btn);font-weight:400;font-variant-caps:normal;text-transform:lowercase;letter-spacing:.01em}
+.paper-btn,.clock,.wx,.side-link,.study .open-link,.ask-field input,.ask-field input::placeholder,.text-btn{font-family:var(--f-body);font-size:var(--t-btn);font-weight:400;font-variant-caps:normal;text-transform:lowercase;letter-spacing:.01em}
 
 /* the nature drawing sits behind everything, fixed to the window */
 .nature{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
@@ -77,10 +77,10 @@ h1{margin:0;font-family:var(--f-title);font-weight:400;font-size:var(--t-title);
 .text-btn{padding:4px 0;background:none;border:0;color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
 /* the cards: paper slips with an inked, slightly wobbly edge */
-.board{display:grid;grid-template-columns:minmax(250px,.8fr) 1fr 1fr;gap:34px;align-items:start;max-width:1240px;margin:0 auto;padding:40px max(34px,env(safe-area-inset-left,0px)) 200px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;align-items:start;max-width:1440px;margin:0 auto;padding:40px max(34px,env(safe-area-inset-left,0px)) 200px}
 /* every card is the same height; a long list scrolls inside its card */
-:root{--card-h:clamp(260px,calc(100vh - 420px),500px)}
-@supports (height:100dvh){:root{--card-h:clamp(260px,calc(100dvh - 420px),500px)}}
+:root{--card-h:clamp(300px,calc(100vh - 380px),560px)}
+@supports (height:100dvh){:root{--card-h:clamp(300px,calc(100dvh - 380px),560px)}}
 .card{height:var(--card-h);display:flex;flex-direction:column}
 .card>h2,.card>.cal-day{flex:none}
 .cal-day{margin:-4px 0 6px}
@@ -91,17 +91,19 @@ h1{margin:0;font-family:var(--f-title);font-weight:400;font-size:var(--t-title);
 .card::before{content:"";position:absolute;inset:0;border:2px solid var(--ink);border-radius:inherit;pointer-events:none;filter:url(#ink)}
 .board>.card:nth-child(2){transform:rotate(.6deg)}
 .board>.card:nth-child(3){transform:rotate(-.6deg)}
+.board>.card:nth-child(4){transform:rotate(.5deg)}
 .board>.card:nth-child(1){transform:rotate(.8deg)}
 .items li{padding:10px 0 11px;border-top:1.5px dashed rgba(118,97,79,.3)}
 .items li:first-child{border-top:0;padding-top:4px}
 .items .ttl{display:block;margin:2px 0 0;font-size:var(--t-body);line-height:1.4;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
 .items a.ttl:hover{color:var(--link)}
 .items .sub{display:block;font-size:var(--t-body);line-height:1.4;color:var(--ink-soft);overflow-wrap:anywhere}
-.items .line{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 14px}
+.items .line{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 10px}
 .items li.past{opacity:.5}
 .items li.now .when{color:var(--link)}
 .empty{margin:4px 0 0;font-size:var(--t-body);line-height:1.4;color:var(--ink-soft)}
 .tag{white-space:nowrap}
+.when+.tag::before{content:"|";margin-right:10px;color:var(--ink-soft)}
 
 /* weather: a small pencil drawing and the temperature, under the date */
 .wx{display:flex;justify-content:center;align-items:center;gap:8px;margin:6px 0 0;white-space:nowrap}
@@ -127,12 +129,23 @@ h1{margin:0;font-family:var(--f-title);font-weight:400;font-size:var(--t-title);
 .send svg{width:22px;height:22px;filter:url(#ink)}
 .send.empty{opacity:.45}
 
-@media (max-width:1100px){.board{grid-template-columns:1fr 1fr}.board>.teo{grid-column:1 / -1;justify-self:center;width:min(100%,420px)}}
+@media (max-width:1100px){.board{grid-template-columns:1fr 1fr}}
 @media (max-width:760px){
   .top{grid-template-columns:1fr;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
   .hello{grid-column:1;grid-row:2;padding-top:20px}
   .top-right{grid-column:1;grid-row:1}
   .board{grid-template-columns:1fr}
   .board{gap:26px;padding:24px 16px 170px}
-  :root{--card-h:clamp(260px,55vh,420px)}
+  :root{--card-h:clamp(280px,60vh,460px)}
 }
+
+/* study: today's language lesson and drawing module, each with a tick-off button */
+.study .ttl{margin-bottom:2px}
+.study .note{display:block;margin-top:4px;font-size:var(--t-body);line-height:1.4;color:var(--ink-soft)}
+.study-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 16px;margin-top:12px}
+.study-actions .paper-btn{padding:5px 16px}
+.tick{display:inline-flex;align-items:center;gap:8px}
+.tick svg{width:18px;height:18px;flex:none;filter:url(#ink)}
+.tick[aria-pressed="true"]{background:#e8efdc}
+.study li.done .ttl{color:var(--ink-soft)}
+.study .open-link{color:var(--ink);text-underline-offset:3px}

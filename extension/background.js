@@ -31,6 +31,8 @@ const DEFAULTS = {
   mailMax: 5,
   skipDeclined: true,
   calendarDays: 2, // today and tomorrow; the page shows tomorrow's from 4 PM
+  // the Notion databases the brief may read and update, by name
+  notion: { language: '4236e7463165813c99edd68f5c9a69e3', drawing: '4296e7463165812bab5cf0c723e69710' },
   dailyHour: 8,
   newTab: ['^https://www\\.perplexity\\.ai/?\\?(.*&)?erp=new_tab', '^(chrome|comet)://newtab\\b'],
 };
@@ -48,6 +50,14 @@ function clean(c) {
   if (typeof c.mailQuery === 'string' && c.mailQuery.length < 500) o.mailQuery = c.mailQuery;
   if (Number.isInteger(c.mailMax) && c.mailMax >= 1 && c.mailMax <= 20) o.mailMax = c.mailMax;
   if (typeof c.skipDeclined === 'boolean') o.skipDeclined = c.skipDeclined;
+  if (c.notion && typeof c.notion === 'object') {
+    const n = {};
+    for (const [k, v] of Object.entries(c.notion)) {
+      const id = String(v || '').replace(/-/g, '').toLowerCase();
+      if (/^[a-z]{1,20}$/.test(k) && /^[0-9a-f]{32}$/.test(id)) n[k] = id;
+    }
+    o.notion = n;
+  }
   if (Number.isInteger(c.calendarDays) && c.calendarDays >= 1 && c.calendarDays <= 7) o.calendarDays = c.calendarDays;
   if (Number.isInteger(c.dailyHour) && c.dailyHour >= 0 && c.dailyHour <= 23) o.dailyHour = c.dailyHour;
   if (Array.isArray(c.newTab) && c.newTab.every(x => typeof x === 'string') && compile(c.newTab).length) o.newTab = c.newTab.slice(0, 10);
@@ -330,7 +340,44 @@ async function publicState() {
       emails: (a.emails || []).map(m => ({ from: m.from, subject: m.subject, date: m.date, link: m.link })),
     };
   }
-  return { ok: true, accounts: out, order: DEFAULT_ACCOUNTS.map(a => a.email), lastRefresh: lastRefresh || 0, refreshing: !!running };
+  return { ok: true, accounts: out, order: DEFAULT_ACCOUNTS.map(a => a.email), lastRefresh: lastRefresh || 0, refreshing: !!running, notion: { connected: !!(await notionKey()) } };
+}
+
+/* ---------- Notion (read and tick off rows in the databases named in the settings) ----------
+   Jamie pastes a Notion integration key on the extension's own settings page; it stays in the extension. */
+const NOTION = 'https://api.notion.com/v1';
+async function notionKey() { const { notionKey: k } = await chrome.storage.local.get('notionKey'); return k || ''; }
+async function notionFetch(path, opts = {}) {
+  const key = await notionKey();
+  if (!key) throw new Error('notion is not connected');
+  const res = await fetch(NOTION + path, Object.assign({}, opts, { headers: { Authorization: 'Bearer ' + key, 'Notion-Version': '2022-06-28', 'Content-Type': 'application/json' } }));
+  let body = null;
+  try { body = await res.json(); } catch (e) {}
+  if (!res.ok) {
+    const m = body && body.message || '';
+    if (res.status === 401) throw new Error('notion no longer accepts the key, paste a new one in settings');
+    if (res.status === 404) throw new Error('notion can\'t see that page. In Notion, open Study > ... > Connections and add your integration');
+    throw new Error('notion error ' + res.status + (m ? ': ' + m : ''));
+  }
+  return body;
+}
+function dbId(name) { const id = (config.notion || {})[name]; if (!id) throw new Error('unknown notion database'); return id; }
+async function notionQuery(name, body) {
+  const b = {};
+  if (body && body.filter) b.filter = body.filter;
+  if (body && body.sorts) b.sorts = body.sorts;
+  b.page_size = Math.min(100, Math.max(1, Number(body && body.page_size) || 100));
+  const data = await notionFetch('/databases/' + dbId(name) + '/query', { method: 'POST', body: JSON.stringify(b) });
+  return (data.results || []).map(p => ({ id: p.id, url: p.url, properties: p.properties }));
+}
+async function notionUpdate(name, pageId, properties) {
+  const id = String(pageId || '').replace(/-/g, '');
+  if (!/^[0-9a-f]{32}$/i.test(id)) throw new Error('bad page');
+  const page = await notionFetch('/pages/' + id);
+  // only rows that live in the named database can be changed
+  if (!page.parent || String(page.parent.database_id || '').replace(/-/g, '') !== dbId(name)) throw new Error('that row is not in the ' + name + ' database');
+  const p = await notionFetch('/pages/' + id, { method: 'PATCH', body: JSON.stringify({ properties }) });
+  return { id: p.id, url: p.url, properties: p.properties };
 }
 
 /* ---------- messages from the page ---------- */
@@ -345,6 +392,9 @@ async function handle(msg) {
     case 'reconnect': await connect(msg.email, { fresh: true }); break;
     case 'refresh': await refreshAll(); break;
     case 'remove': await remove(String(msg.email || '').toLowerCase()); break;
+    case 'openSettings': await chrome.runtime.openOptionsPage(); return { ok: true };
+    case 'notionQuery': await configLoaded; return { ok: true, rows: await notionQuery(String(msg.db), msg.body) };
+    case 'notionUpdate': await configLoaded; return { ok: true, row: await notionUpdate(String(msg.db), msg.pageId, msg.properties) };
     default: return { ok: false, error: 'unknown message' };
   }
   return publicState();

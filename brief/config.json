@@ -7,5 +7,9 @@
   "newTab": [
     "^https://www\\.perplexity\\.ai/?\\?(.*&)?erp=new_tab",
     "^(chrome|comet)://newtab\\b"
-  ]
+  ],
+  "notion": {
+    "language": "4236e7463165813c99edd68f5c9a69e3",
+    "drawing": "4296e7463165812bab5cf0c723e69710"
+  }
 }
