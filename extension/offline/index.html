@@ -74,7 +74,7 @@
 
 <main class="board">
   <section class="card teo" aria-labelledby="teoH">
-    <h2 id="teoH">teo's day</h2>
+    <div class="card-head"><h2 id="teoH">teo's day</h2><button class="open-link" type="button" id="teoMore" aria-haspopup="dialog" aria-expanded="false" aria-controls="teoSheet">full day</button></div>
     <p class="meta cal-day" id="teoPart"></p>
     <ul class="items" id="teoList"></ul>
   </section>
@@ -92,6 +92,12 @@
     <ul class="items" id="study"></ul>
   </section>
 </main>
+
+<div class="scrim" id="teoScrim" hidden></div>
+<section class="sheet" id="teoSheet" role="dialog" aria-modal="true" aria-labelledby="teoSheetH" tabindex="-1" hidden>
+  <h2 id="teoSheetH">teo's day</h2>
+  <div id="teoFull"></div>
+</section>
 
 <form class="ask" id="ask" action="https://www.perplexity.ai/search/new" method="get" role="search">
   <div class="ask-field">

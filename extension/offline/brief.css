@@ -28,7 +28,7 @@ ul{list-style:none;margin:0;padding:0}
 h1{margin:0;font-family:var(--f-title);font-weight:400;font-size:var(--t-title);line-height:1.25;text-transform:lowercase;filter:url(#ink)}
 .card h2{margin:0 0 6px;font-family:var(--f-title);font-weight:400;font-size:var(--t-card);line-height:1.25;filter:url(#ink)}
 .meta,.tag,.when,.acct-status{font-family:var(--f-body);font-size:var(--t-meta);font-weight:400;text-transform:uppercase;letter-spacing:.08em;font-style:normal;color:var(--ink-soft)}
-.paper-btn,.clock,.wx,.side-link,.study .open-link,.ask-field input,.ask-field input::placeholder,.text-btn{font-family:var(--f-body);font-size:var(--t-btn);font-weight:400;font-variant-caps:normal;text-transform:lowercase;letter-spacing:.01em}
+.paper-btn,.clock,.wx,.side-link,.open-link,.ask-field input,.ask-field input::placeholder,.text-btn{font-family:var(--f-body);font-size:var(--t-btn);font-weight:400;font-variant-caps:normal;text-transform:lowercase;letter-spacing:.01em}
 
 /* the nature drawing sits behind everything, fixed to the window */
 .nature{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
@@ -82,7 +82,7 @@ h1{margin:0;font-family:var(--f-title);font-weight:400;font-size:var(--t-title);
 :root{--card-h:clamp(300px,calc(100vh - 380px),560px)}
 @supports (height:100dvh){:root{--card-h:clamp(300px,calc(100dvh - 380px),560px)}}
 .card{height:var(--card-h);display:flex;flex-direction:column}
-.card>h2,.card>.cal-day{flex:none}
+.card>h2,.card>.cal-day,.card>.card-head{flex:none}
 .cal-day{margin:-4px 0 6px}
 .card>ul{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c9b48f transparent}
 .card>ul::-webkit-scrollbar{width:6px}
@@ -152,3 +152,20 @@ h1{margin:0;font-family:var(--f-title);font-weight:400;font-size:var(--t-title);
 .study .note.lesson{margin-top:2px}
 .study .note.lesson+.note.lesson{margin-top:0}
 .study .ttl+.note.lesson{margin-top:6px}
+
+/* teo's full day: a link beside the card title opens it on a paper sheet */
+.card-head{display:flex;justify-content:center;align-items:baseline;gap:12px}
+.card-head h2{margin:0 0 6px}
+.open-link{padding:0;background:none;border:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.open-link:hover{color:var(--link)}
+.scrim{position:fixed;inset:0;z-index:39;background:rgba(74,58,46,.22);animation:fade .25s ease}
+@keyframes fade{from{opacity:0}}
+.sheet{position:fixed;top:50%;left:50%;z-index:40;width:min(900px,calc(100vw - 32px));max-height:min(80vh,760px);overflow-y:auto;box-sizing:border-box;padding:22px 30px 26px;text-align:center;
+  background:var(--paper-tex),#fffdf8;border-radius:var(--wob-paper);transform:translate(-50%,-50%);animation:sheetIn .3s cubic-bezier(.2,.8,.2,1);outline:0}
+.sheet::before{content:"";position:absolute;inset:0;border:2px solid var(--ink);border-radius:inherit;pointer-events:none;filter:url(#ink)}
+@keyframes sheetIn{from{opacity:0;transform:translate(-50%,-47%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%)}}
+.sheet h2{margin:0 0 4px;font-family:var(--f-title);font-weight:400;font-size:var(--t-title);line-height:1.25;filter:url(#ink)}
+.sheet section{margin-top:14px}
+.sheet .cal-day{margin:0 0 2px}
+#teoFull{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px}
+@media (max-width:760px){#teoFull{grid-template-columns:1fr}}

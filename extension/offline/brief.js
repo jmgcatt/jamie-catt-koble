@@ -308,18 +308,41 @@
   ];
   // morning until 11 am, midday until 4 pm, then evening
   function teoPart(min) { return min < 660 ? 'morning' : min < 960 ? 'midday' : 'evening'; }
+  // one part of Teo's day as list items; steps already over fade, the current one is marked
+  function teoItems(part, min, keepPast) {
+    return TEO.filter(function (t) { return t[0] === part; }).map(function (t, i, all) {
+      var next = all[i + 1], past = next ? next[1] <= min : t[1] + 30 <= min, now = !past && t[1] <= min;
+      var h = Math.floor(t[1] / 60), m = t[1] % 60, label = ((h + 11) % 12 + 1) + ':' + ('0' + m).slice(-2) + (h < 12 ? ' am' : ' pm');
+      return '<li class="' + (past && !keepPast ? 'past' : now ? 'now' : '') + '"><span class="line"><span class="when">' + label + '</span></span><span class="ttl">' + esc(t[2]) + '</span></li>';
+    }).join('');
+  }
+  function nowMin() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
   var shownTeo = '';
   function renderTeo() {
-    var d = new Date(), min = d.getHours() * 60 + d.getMinutes(), part = teoPart(min), key = part + ':' + Math.floor(min / 5);
+    var min = nowMin(), part = teoPart(min), key = part + ':' + Math.floor(min / 5);
     if (key === shownTeo) return;
     shownTeo = key;
     $('#teoPart').textContent = part;
-    $('#teoList').innerHTML = TEO.filter(function (t) { return t[0] === part; }).map(function (t, i, all) {
-      var next = all[i + 1], past = next ? next[1] <= min : t[1] + 30 <= min, now = !past && t[1] <= min;
-      var h = Math.floor(t[1] / 60), m = t[1] % 60, label = ((h + 11) % 12 + 1) + ':' + ('0' + m).slice(-2) + (h < 12 ? ' am' : ' pm');
-      return '<li class="' + (past ? 'past' : now ? 'now' : '') + '"><span class="line"><span class="when">' + label + '</span></span><span class="ttl">' + esc(t[2]) + '</span></li>';
+    $('#teoList').innerHTML = teoItems(part, min);
+    if (!$('#teoSheet').hidden) fillTeoSheet();
+  }
+  // the full day, in a paper sheet over the page; click outside or press Escape to close
+  function fillTeoSheet() {
+    var min = nowMin();
+    $('#teoFull').innerHTML = ['morning', 'midday', 'evening'].map(function (part) {
+      return '<section><p class="meta cal-day">' + part + '</p><ul class="items">' + teoItems(part, min, true) + '</ul></section>';
     }).join('');
   }
+  function setTeoSheet(open) {
+    $('#teoSheet').hidden = !open; $('#teoScrim').hidden = !open;
+    $('#teoMore').setAttribute('aria-expanded', String(open));
+    if (open) { fillTeoSheet(); $('#teoSheet').focus(); } else $('#teoMore').focus();
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('#teoMore')) { setTeoSheet(true); return; }
+    if (e.target.id === 'teoScrim') setTeoSheet(false);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#teoSheet').hidden) setTeoSheet(false); });
 
   // ---------- study: today's language lesson and drawing module, from Notion ----------
   // language: the row for today in the Language Study Log (filled by the daily Perplexity lesson task)
